@@ -291,8 +291,8 @@ outputs of the Python build are in `tests/golden/` (`tests/golden/make_golden.py
 
 The app opens from disk (`file://`): no server, no `fetch` of its own files, no Workers, no ES
 modules. Classic scripts register `window.FCApp.<module>`; the engine modules above are loaded in
-dependency order by `Family Chronicle.html`. CSP: `default-src 'self'; img-src 'self' data: blob:;
-connect-src https://nominatim.openstreetmap.org; style-src 'self'; script-src 'self'`. Data from a
+dependency order by `Family Chronicle.html`. CSP: `default-src 'self'; img-src 'self' data: blob:
+https://tile.openstreetmap.org; connect-src https://nominatim.openstreetmap.org; style-src 'self'; script-src 'self'`. Data from a
 GEDCOM or a family folder goes into the DOM only as text (`FCApp.dom.h`), never as HTML.
 
 **Generated data** (committed; regenerate after changing the sources):
@@ -326,9 +326,16 @@ web/              the built website: web/<site_dir>/, web/manifest.json, web/app
 
 - `places.json` entries get `"source": "gedcom" | "gazetteer" | "online" | "manual"`; the build
   ignores it. Order of lookup: places.json as it is, `PLAC`/`MAP`/`LATI`/`LONG` in the GEDCOM
-  (`tree.placeCoords`), the gazetteer, then Nominatim only after a click (only the place string,
-  at most one request a second), then a choice from candidates or a click into the map.
-  Several equal matches are never picked automatically.
+  (`tree.placeCoords`), the gazetteer (every candidate; the 8 nearest to the family are shown),
+  then Nominatim for an open place when it is shown and for a search the gazetteer cannot answer
+  (only the place string, one request at a time, at most one a second). Several equal matches are
+  never picked automatically; nothing is saved before "Save" (Enter), and a save or "not a place"
+  can be undone.
+- Step 4 shows one place at a time in tabs (open, to check, done, not places). The map is
+  OpenStreetMap through Leaflet (`app/vendor/leaflet/`, loaded with the step); a click picks the
+  nearest gazetteer town within 25 px, at least 1.5 km (`villageAt`), else the point itself
+  (`source: "manual"`). Without internet (offline, or no tile loads) it falls back to the plain
+  Natural Earth map (`FCApp.mapclick`).
 - **Places** (step 4, `engine/gazetteer.js`): the town of a place string is cut of notes
   (`townName`: "Kelč - dýmkař" -> Kelč when the part before the dash is a known town, "(…)" and
   "okr. X" go); "okres X" keeps the candidates within 40 km of X; a country or land is no question

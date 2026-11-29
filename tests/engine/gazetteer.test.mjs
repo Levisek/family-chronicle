@@ -212,3 +212,26 @@ test('closest_family_place', () => {
   assert.ok(c.km > 20 && c.km < 30);
   assert.equal(Z.closest([1, 1], []), null);
 });
+
+test('village_at_snaps_to_the_nearest_town_within_reach', () => {
+  // a click 2 km from Brno is Brno; the same click with 1 km reach is nothing
+  const c = Z.villageAt(GAZ, 49.2132, 16.608, 3);
+  assert.equal(c.name, 'Brno');
+  assert.deepEqual([c.lat, c.lon, c.cc], [49.1952, 16.608, 'CZ']);
+  assert.equal(Z.villageAt(GAZ, 49.2132, 16.608, 1), null);
+  // of two in reach the nearer one
+  assert.equal(Z.villageAt(GAZ, 49.72, 17.6, 200).lat, 49.7111);
+  assert.equal(Z.villageAt(GAZ, 0, 0, 5), null);
+});
+
+test('near_family_sees_every_candidate_not_just_the_first_eight', () => {
+  // twenty villages called Ves, the fifteenth next to Brno: the pick for checking is that one
+  const names = Array.from({ length: 20 }, (_, i) => ['Ves', i === 14 ? 49.25 : 40 + i, i === 14 ? 16.65 : 5, 'CZ', '88']);
+  const gaz = { ...GAZ, names: [...names, ['Brno', 49.1952, 16.608, 'CZ', '78']], index: {} };
+  const strings = ['Ves', 'Brno'];
+  const towns = Z.nearFamily(Z.groupTowns(strings, Z.resolveAll(strings, EMPTY, gaz, {})));
+  const ves = towns.find((x) => x.town === 'Ves');
+  assert.equal(ves.check, true);
+  assert.deepEqual(ves.coords, [49.25, 16.65]);
+  assert.equal(ves.candidates.length, 20);
+});

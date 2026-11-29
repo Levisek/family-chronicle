@@ -30,6 +30,7 @@ const REPO = fileURLToPath(new URL('../', import.meta.url));
 const APP = pathToFileURL(join(REPO, 'Family Chronicle.html')).href;
 const TMP = mkdtempSync(join(tmpdir(), 'fc-app-'));
 const results = [];
+const BLANK_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==', 'base64');
 
 // a small GEDCOM: `name` is the person with the most ancestors, the place `place` is in no gazetteer
 function gedcom(name, place = 'Linz', fatherPlace = 'Linz') {
@@ -91,6 +92,9 @@ async function open(type, name) {
   const problems = [];
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') problems.push(`console ${m.type()}: ${m.text()}`); });
   page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
+  // no network: map tiles are a blank picture, Nominatim knows nothing (a scenario may answer it)
+  await page.route('https://tile.openstreetmap.org/**', (route) => route.fulfill({ status: 200, contentType: 'image/png', body: BLANK_PNG }));
+  await page.route('https://nominatim.openstreetmap.org/**', (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '[]' }));
   await page.addInitScript(() => {
     window.__csp = [];
     document.addEventListener('securitypolicyviolation', (e) => window.__csp.push(`${e.violatedDirective} ${e.blockedURI}`));
@@ -110,6 +114,27 @@ async function nextTo(page, step) {
     await page.click('#next');
     if (current.startsWith('3 ')) await page.waitForSelector('#places-panel, .page .lead', { timeout: 30000 });
   }
+}
+
+// step 4 shows one place at a time: go through the tab until `town` is on screen
+async function showPlace(page, town, tab = 'open') {
+  await page.click(`.place-tab[data-tab="${tab}"]`);
+  for (let i = 0; i < 50; i++) {
+    if (await page.locator(`.place-card[data-town="${town}"]`).count()) return page.locator(`.place-card[data-town="${town}"]`);
+    if (await page.locator('#place-next').isDisabled()) break;
+    await page.click('#place-next');
+  }
+  throw new Error(`${town} is not in the tab ${tab}`);
+}
+async function towns(page, tab) {
+  await page.click(`.place-tab[data-tab="${tab}"]`);
+  const out = [];
+  for (let i = 0; i < 50 && await page.locator('.place-card[data-town]').count(); i++) {
+    out.push(await page.getAttribute('.place-card', 'data-town'));
+    if (await page.locator('#place-next').isDisabled()) break;
+    await page.click('#place-next');
+  }
+  return out;
 }
 
 async function scenario(name, type, fn) {
@@ -297,7 +322,8 @@ await scenario('living_step', chromium, async (page) => {
 
 await scenario('places_step', chromium, async (page) => {
   // "Kelč - dýmkař" is Kelč with an alias; "VM - Zašová" is found by another name; "dýmkař" is left
-  // for later, the home screen reminds, and then it is "not a place" (and can be taken back)
+  // for later, the home screen reminds, and then it is "not a place" (and can be taken back); a
+  // save can be undone; Enter saves the pick
   await page.addInitScript(FAKE_PICKER, 'places');
   await page.goto(APP);
   await page.click('text=Start with your own GEDCOM');
@@ -307,15 +333,28 @@ await scenario('places_step', chromium, async (page) => {
   await page.waitForSelector('#gedcom-summary');
   await nextTo(page, 4);
   await page.waitForSelector('#places-panel');
-  assert(await page.locator('#pending li[data-town^="Kelč"]').count() === 0, 'Kelč with a note is asked about');
-  const vm = page.locator('#pending li[data-town="VM - Zašová"]');
+  assert(await page.isVisible('#places-online-note'), 'no word that the step needs internet');
+  assert(!(await towns(page, 'open')).some((x) => x.startsWith('Kelč')), 'Kelč with a note is asked about');
+  const vm = await showPlace(page, 'VM - Zašová');
   assert((await vm.textContent()).includes('Ann Smith: birth 1990'), `no origin: ${await vm.textContent()}`);
-  await vm.locator('.place-search').fill('Zašová');
-  await vm.locator('.place-search').press('Enter');
-  await page.locator('#pending li[data-town="VM - Zašová"] .candidates button').first().click();
-  await page.locator('#pending li[data-town="Linz"] .candidates button >> text=Upper Austria').click();
-  await page.locator('#pending li[data-town="dýmkař"] >> text=later').click();
-  assert((await page.textContent('#later')).includes('dýmkař'), 'dýmkař is not left for later');
+  await page.fill('#place-search', 'Zašová');
+  await page.press('#place-search', 'Enter');
+  await page.locator('.place-cand').first().click();
+  await page.click('#place-save');
+  await page.waitForSelector('#places-toast:not([hidden])');
+  await page.click('#places-undo');
+  await showPlace(page, 'VM - Zašová');
+  await page.fill('#place-search', 'Zašová');
+  await page.press('#place-search', 'Enter');
+  await page.locator('.place-cand').first().click();
+  await page.click('#place-save');
+  await showPlace(page, 'Linz');
+  await page.locator('.place-cand >> text=Upper Austria').click();
+  await page.keyboard.press('Enter');
+  assert(!(await towns(page, 'open')).includes('Linz'), 'Enter did not save Linz');
+  await showPlace(page, 'dýmkař');
+  await page.click('#place-skip');
+  assert((await page.textContent('#places-foot')).startsWith('1 '), await page.textContent('#places-foot'));
   await nextTo(page, 6);
   await page.click('#build');
   await page.waitForSelector('#choose-folder, #findings, .error', { timeout: 60000 });
@@ -324,15 +363,17 @@ await scenario('places_step', chromium, async (page) => {
   const places = JSON.parse((await folderList(page, 'places'))['places.json']);
   assert(places['Zašová'] && places['Zašová'].aliases.includes('VM - Zašová'), `Zašová: ${JSON.stringify(places['Zašová'])}`);
   assert(places['Kelč'] && places['Kelč'].aliases.includes('Kelč - dýmkař'), `Kelč: ${JSON.stringify(places['Kelč'])}`);
+  assert(places.Linz && places.Linz.source === 'gazetteer' && places.Linz.coords[1] > 14, `Linz: ${JSON.stringify(places.Linz)}`);
   await page.click('#home');
   await page.waitForSelector('#home-places');
   assert((await page.textContent('#home-places')).startsWith('1 '), await page.textContent('#home-places'));
   await page.click('#home-places');
-  await page.waitForSelector('#pending li[data-town="dýmkař"]');
-  await page.locator('#pending li[data-town="dýmkař"] >> text=not a place').click();
-  assert((await page.textContent('#ignored')).includes('dýmkař'), 'dýmkař is not listed as not a place');
-  await page.click('#ignored >> text=undo');
-  await page.waitForSelector('#pending li[data-town="dýmkař"]');
+  await showPlace(page, 'dýmkař');
+  await page.click('#place-ignore');
+  await page.click('.place-tab[data-tab="ignored"]');
+  assert((await page.textContent('#places-ignored')).includes('dýmkař'), 'dýmkař is not listed as not a place');
+  await page.click('#places-ignored >> text=undo');
+  await showPlace(page, 'dýmkař');
 });
 
 await scenario('places_saved_family', chromium, async (page) => {
@@ -344,11 +385,12 @@ await scenario('places_saved_family', chromium, async (page) => {
   await seedFolder(page, 'saved-places', files);
   await page.click('text=Open a saved family');
   await page.click('#home-places');
-  await page.waitForSelector('#pending li[data-town="Xyzzy"]');
-  const item = page.locator('#pending li[data-town="Xyzzy"]');
-  await item.locator('.place-search').fill('Linz');
-  await item.locator('.place-search').press('Enter');
-  await page.locator('#pending li[data-town="Xyzzy"] .candidates button >> text=Rheinland-Pfalz').click();
+  await page.waitForSelector('#places-panel');
+  await showPlace(page, 'Xyzzy');
+  await page.fill('#place-search', 'Linz');
+  await page.press('#place-search', 'Enter');
+  await page.locator('.place-cand >> text=Rheinland-Pfalz').click();
+  await page.click('#place-save');
   await nextTo(page, 6);
   await page.click('#build');
   await page.waitForSelector('#saved, #findings, .error', { timeout: 60000 });
@@ -388,6 +430,8 @@ await scenario('own_basemap', chromium, async (page) => {
 });
 
 await scenario('online_only_places', chromium, async (page) => {
+  // a place the gazetteer does not know is looked up online when it is shown; the answer is a
+  // suggestion, saved only with "Save"; a search that finds nothing in the gazetteer goes online
   const seen = [];
   await page.route('https://nominatim.openstreetmap.org/**', (route) => {
     seen.push({ url: route.request().url(), headers: route.request().headers(), at: Date.now() });
@@ -400,15 +444,23 @@ await scenario('online_only_places', chromium, async (page) => {
   await page.setInputFiles('#ged-input', gedcom('Ann /Smith/', 'Xyzzy Hamlet, Neverland', 'Hlavní 12, Qwzz Dorf'));
   await page.waitForSelector('#gedcom-summary');
   await nextTo(page, 4);
-  await page.waitForSelector('#online');
-  await page.click('#online');
-  await page.waitForFunction(() => document.querySelector('#places-panel') && !document.querySelector('#places-panel .progress'), null, { timeout: 15000 });
-  // the place that was not found can be looked up again at once: still at most one request a second
-  await page.click('#online');
-  await page.waitForFunction(() => !document.querySelector('#places-panel .progress'), null, { timeout: 15000 });
-  // only place strings of the GEDCOM go out, with the fixed parameters, at most one a second
-  const places = new Set(['Xyzzy Hamlet, Neverland', 'Hlavní, Qwzz Dorf', 'Linz']);
+  await page.waitForSelector('#places-panel');
+  const xyzzy = await showPlace(page, 'Xyzzy Hamlet');
+  await page.waitForSelector('.place-cand >> text=Xyzzy Hamlet', { timeout: 15000 });
+  assert((await page.textContent('#place-chosen')).includes('Xyzzy Hamlet'), 'the only online answer is not picked');
+  assert((await xyzzy.textContent()).includes('online'), 'the online answer is not marked');
+  await showPlace(page, 'Hlavní');
+  await page.waitForFunction(() => !document.querySelector('#place-note').textContent.includes('…'), null, { timeout: 15000 });
+  // two searches at once: still at most one request a second
+  await page.fill('#place-search', 'Xyzzy');
+  await page.press('#place-search', 'Enter');
+  await page.press('#place-search', 'Enter');
+  await page.waitForSelector('.place-cand >> text=Xyzzy Hamlet', { timeout: 15000 });
+  for (let i = 0; i < 50 && seen.length < 4; i++) await page.waitForTimeout(100);
+  // only place strings of the GEDCOM or typed by the person go out, with the fixed parameters
+  const places = new Set(['Xyzzy Hamlet, Neverland', 'Hlavní, Qwzz Dorf', 'Xyzzy']);
   assert(seen.some((x) => new URL(x.url).searchParams.get('q') === 'Xyzzy Hamlet, Neverland'), 'the unknown place was not looked up');
+  assert(seen.length >= 4, `requests: ${seen.length}`);
   assert(!seen.some((x) => x.url.includes('12')), 'a house number went out');
   for (const [i, x] of seen.entries()) {
     const u = new URL(x.url);

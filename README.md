@@ -54,8 +54,10 @@ maintainable.
 Chrome and Edge save the family into a folder you pick (use a new, empty one): your settings,
 places and chronicles, and the website in `web/`. Firefox and Safari cannot write into a folder,
 so they keep the family in the browser and give you the website and a backup as ZIP downloads.
-The places are found in a bundled list of towns (GeoNames). Only if you click the online lookup
-is a place name, and nothing else, sent to OpenStreetMap's Nominatim. The website is checked
+The places are found in a bundled list of towns (GeoNames). The places step needs an internet
+connection: its map comes from OpenStreetMap, and a place the list does not know is looked up in
+OpenStreetMap's Nominatim; only the place name and the map area go out, nothing about people.
+Without internet the step shows a plain map and searches only the bundled list. The website is checked
 before it is saved: if a birth date of a living person would get out, nothing is written.
 
 From the home screen of a saved family you can:
@@ -423,6 +425,8 @@ Code: MIT, see `LICENSE`.
 - Font: **EB Garamond** by the EB Garamond Project Authors, SIL Open Font License 1.1
   (`fonts/OFL.txt`).
 - Map background: **Natural Earth** (naturalearthdata.com), public domain.
+- Map of the places step: **Leaflet** 1.9.4 (leafletjs.com), BSD 2-Clause (`app/vendor/leaflet/LICENSE`);
+  map tiles © **OpenStreetMap** contributors (openstreetmap.org/copyright), loaded online.
 - Place names: **GeoNames** (geonames.org), CC BY 4.0 (`app/data/gazetteer.js`, made by `tools/gazetteer.mjs`).
 - The idea of the ancestor fan chart follows the fan chart of the rodokmen-skill project
   (J. Šaršon, MIT); the code here is original (see the header of `static/fan.js`).

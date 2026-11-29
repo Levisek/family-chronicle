@@ -52,7 +52,7 @@
   const DISTRICT = /^(?:okres|okr\.?|bezirk|bez\.|kreis|powiat|j[aá]r[aá]s)\s+(.+)$/iu;
   const NEAR_DISTRICT_KM = 40;
 
-  function lookup(place, gaz) {
+  function lookup(place, gaz, max = MAX_CANDIDATES) {
     const { byName, admin1 } = prepare(gaz);
     const parts = String(place).replace(/\s+(okres|okr\.?)\s+/giu, ', $1 ').split(',').map((x) => x.trim()).filter(Boolean);
     let found = null, rest = [];
@@ -83,7 +83,7 @@
       const narrowed = cand.filter(keep);
       if (narrowed.length) cand = narrowed;
     }
-    return { status: cand.length === 1 ? 'unique' : 'ambiguous', candidates: cand.slice(0, MAX_CANDIDATES).map((i) => candidate(gaz, i)) };
+    return { status: cand.length === 1 ? 'unique' : 'ambiguous', candidates: cand.slice(0, max).map((i) => candidate(gaz, i)) };
   }
 
   // The places.json key for a place string: its town without what a person wrote after it ("Kelč -
@@ -116,7 +116,7 @@
       }
       const name = townName(p, gaz);
       if (coordsOf.has(p)) { set({ town: name, coords: [...coordsOf.get(p)], source: 'gedcom', country: {} }); continue; }
-      const r = lookup(p, gaz);
+      const r = lookup(p, gaz, Infinity);   // all of them: the nearest to the family may be any
       if (r.status === 'unique') {
         const c = r.candidates[0];
         set({ town: name, coords: [c.lat, c.lon], source: 'gazetteer', country: (gaz.countryNames && gaz.countryNames[c.cc]) || {}, name: c.name });
@@ -156,7 +156,7 @@
           coords: base.coords, source: base.source, country: base.country, existing: !!base.existing });
       } else {
         for (const e of placed) addCandidate({ name: e.name || x.town, lat: e.coords[0], lon: e.coords[1], cc: '', admin1: '' });
-        out.push({ town: x.town, strings: x.strings, status: 'pending', candidates: candidates.slice(0, MAX_CANDIDATES) });
+        out.push({ town: x.town, strings: x.strings, status: 'pending', candidates });
       }
     }
     return out;
@@ -193,6 +193,18 @@
       if (!best || km < best.km) best = { town: x.town, km };
     }
     return best;
+  }
+
+  // The town of the gazetteer nearest to a point clicked on the map, within km; or null.
+  function villageAt(gaz, lat, lon, km) {
+    const dLat = km / 111, dLon = km / (111 * Math.max(Math.cos(lat * Math.PI / 180), 0.01));
+    let best = -1, bestKm = km;
+    gaz.names.forEach((row, i) => {
+      if (Math.abs(row[1] - lat) > dLat || Math.abs(row[2] - lon) > dLon) return;
+      const d = distanceKm([lat, lon], [row[1], row[2]]);
+      if (d <= bestKm) { bestKm = d; best = i; }
+    });
+    return best < 0 ? null : candidate(gaz, best);
   }
 
   // A town still open, with one candidate clearly the nearest to the places already found (not to
@@ -234,7 +246,7 @@
     return out;
   }
 
-  const api = { normalize, lookup, resolveAll, groupTowns, isRegion, nearFamily, distanceKm, closest, townName, onlineQuery, nominatimUrl, parseNominatim, MAX_CANDIDATES };
+  const api = { normalize, lookup, resolveAll, groupTowns, isRegion, nearFamily, distanceKm, closest, villageAt, townName, onlineQuery, nominatimUrl, parseNominatim, MAX_CANDIDATES };
   if (typeof module !== 'undefined') module.exports = api;
   else (g.FCEngine = g.FCEngine || {}).gazetteer = api;
 })(typeof window !== 'undefined' ? window : globalThis);
