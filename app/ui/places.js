@@ -19,7 +19,13 @@
   const ONLINE_GAP_MS = 1100;   // Nominatim: at most one request per second
   const NEAR_LABEL_KM = 300;    // farther than this, "x km from y" says nothing
   let lastRequestAt = 0;        // over every lookup of the session, also a repeated click
-  const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  // openstreetmap.org itself blocks tiles for a page opened from a file (no Referer), so:
+  const MAPS = [
+    { label: 'places_map_topo', url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', subdomains: 'abc', maxZoom: 17,
+      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, SRTM · <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)' },
+    { label: 'places_map_streets', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', maxZoom: 18,
+      attribution: 'Tiles © Esri · Esri, HERE, Garmin, USGS, NGA' },
+  ];
   const TILE_FAILURES = 4;      // so many tiles failed and none loaded: no internet, the plain map
   const CLICK_PX = 25;          // a click picks the nearest town within so many pixels
   const CLICK_MIN_KM = 1.5;     // and never less: a town is a town, not the exact spot of the click
@@ -371,15 +377,20 @@
     box.appendChild(el);
     const map = L.map(el, { zoomSnap: 0.5 });
     map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
-    const tiles = L.tileLayer(TILES, { maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' });
     let loaded = 0, failed = 0;
-    tiles.on('tileload', () => { loaded++; });
-    tiles.on('tileerror', () => {
-      if (++failed < TILE_FAILURES || loaded || ps.offline) return;
-      ps.offline = true;   // no internet after all: the plain map
-      setTimeout(() => { if (ps.view) { ps.view.map.remove(); ps.view = null; } if (FCApp.steps.current === 4) ps.ui.w.rerender(); }, 0);
+    const layers = {};
+    MAPS.forEach((m, i) => {
+      const layer = L.tileLayer(m.url, { maxZoom: m.maxZoom, subdomains: m.subdomains || 'abc', attribution: m.attribution });
+      layer.on('tileload', () => { loaded++; });
+      layer.on('tileerror', () => {
+        if (++failed < TILE_FAILURES || loaded || ps.offline) return;
+        ps.offline = true;   // no internet after all: the plain map
+        setTimeout(() => { if (ps.view) { ps.view.map.remove(); ps.view = null; } if (FCApp.steps.current === 4) ps.ui.w.rerender(); }, 0);
+      });
+      if (!i) layer.addTo(map);
+      layers[t(m.label)] = layer;
     });
-    tiles.addTo(map);
+    L.control.layers(layers, null, { position: 'topright' }).addTo(map);
     map.setView([50, 10], 4);
     map.on('click', (e) => {
       // what is "near the click" grows with the zoom: CLICK_PX pixels

@@ -93,7 +93,8 @@ async function open(type, name) {
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') problems.push(`console ${m.type()}: ${m.text()}`); });
   page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
   // no network: map tiles are a blank picture, Nominatim knows nothing (a scenario may answer it)
-  await page.route('https://tile.openstreetmap.org/**', (route) => route.fulfill({ status: 200, contentType: 'image/png', body: BLANK_PNG }));
+  for (const tiles of ['https://*.tile.opentopomap.org/**', 'https://server.arcgisonline.com/**'])
+    await page.route(tiles, (route) => route.fulfill({ status: 200, contentType: 'image/png', body: BLANK_PNG }));
   await page.route('https://nominatim.openstreetmap.org/**', (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '[]' }));
   await page.addInitScript(() => {
     window.__csp = [];

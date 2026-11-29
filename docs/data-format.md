@@ -292,7 +292,7 @@ outputs of the Python build are in `tests/golden/` (`tests/golden/make_golden.py
 The app opens from disk (`file://`): no server, no `fetch` of its own files, no Workers, no ES
 modules. Classic scripts register `window.FCApp.<module>`; the engine modules above are loaded in
 dependency order by `Family Chronicle.html`. CSP: `default-src 'self'; img-src 'self' data: blob:
-https://tile.openstreetmap.org; connect-src https://nominatim.openstreetmap.org; style-src 'self'; script-src 'self'`. Data from a
+https://*.tile.opentopomap.org https://server.arcgisonline.com; connect-src https://nominatim.openstreetmap.org; style-src 'self'; script-src 'self'`. Data from a
 GEDCOM or a family folder goes into the DOM only as text (`FCApp.dom.h`), never as HTML.
 
 **Generated data** (committed; regenerate after changing the sources):
