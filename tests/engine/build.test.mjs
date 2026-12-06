@@ -455,6 +455,9 @@ test('branch_without_chronicle', async () => {
   assert.ok(!s.keys().some((k) => k.startsWith('story/') || k.startsWith('cs/story/')));
   assert.ok(!s.read('index.html').includes('story/'));
   assert.ok(s.read('index.html').includes('href="tree.html"'));
+  const start = (rel) => /<ul class="start">([\s\S]*?)<\/ul>/.exec(s.read(rel))[1];
+  assert.ok(!start('index.html').includes('Read the story'));   // no story: no link that only leads to the tree
+  assert.ok(!start('cs/index.html').includes('Číst příběh'));
   assert.ok(!/<nav class="modes"[^>]*>([\s\S]*?)<\/nav>/.exec(s.read('map.html'))[1].includes('story/'));
   assert.equal(s.manifest.check, 'ok');
 });

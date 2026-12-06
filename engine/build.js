@@ -637,9 +637,9 @@
       let paragraphs = t.intro.map((x) => `<p>${e(x)}</p>`).join('\n');
       paragraphs += `\n<p class="counts">${e(pyFormat(t.counts, counts))}</p>`;
       pages.page(lang, 'index.html', t.site_title, templates.home({
-        title: e(t.intro_title), paragraphs, root: '', story_url: firstChapter ? `story/${firstChapter}.html` : 'tree.html',
+        title: e(t.intro_title), paragraphs, root: '', story_item: firstChapter ? `<li><a href="story/${firstChapter}.html">${e(t.intro_story)}</a></li>\n` : '',
         tree_url: 'tree.html', map_url: 'map.html', branches_heading: e(t.intro_branches), cards: branchCards(cfg, slugs, lang, t),
-        intro_story: e(t.intro_story), intro_tree: e(t.intro_tree), intro_map: e(t.intro_map),
+        intro_tree: e(t.intro_tree), intro_map: e(t.intro_map),
       }), { bodyClass: 'home', scripts: [], data: {}, nav: 'home' });
       pages.page(lang, 'tree.html', t.tree_title, templates.tree({
         ...templateStrings(t), counts_short: e(pyFormat(t.counts_short, counts)), branches: peopleTable(people, cfg, lang, t, ''),

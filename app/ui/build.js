@@ -180,10 +180,6 @@
         el.appendChild(h('label', {}, t('build_family_name'), h('input', { type: 'text', id: 'family-name', value: s.familyName, oninput: (e) => { s.familyName = e.target.value; } })));
       }
       el.appendChild(h('p', {}, h('button', { type: 'button', class: 'primary-button', id: 'build', disabled: b.phase === 'running', onclick: () => run(w) }, t('build_start'))));
-      el.appendChild(h('details', { class: 'later', open: !!cfg.base_url }, h('summary', {}, t('build_later')),
-        h('label', {}, t('build_base_url'),
-          h('input', { type: 'url', id: 'base-url', value: cfg.base_url || '', placeholder: 'https://', onchange: (e) => { cfg.base_url = e.target.value.trim(); w.changed(); } })),
-        h('p', { class: 'note' }, t('build_base_url_note'))));
       if (b.phase === 'running') el.appendChild(h('p', { class: 'progress', role: 'status' }, t('build_running')));
       if (b.phase === 'error') FCApp.error(el, t('build_error', { error: b.message }));
       if (b.phase === 'failed') {
@@ -197,9 +193,12 @@
       if (['ok', 'saved', 'refused'].includes(b.phase) && (b.result.fillIns || []).length) {
         el.appendChild(h('ul', { class: 'note', id: 'fill-ins' }, b.result.fillIns.map((x) => h('li', {}, t('build_fill_ins', { file: x.file, n: x.count })))));
       }
-      if (b.phase === 'saved' && project.mode === 'folder') el.appendChild(h('p', { class: 'ok', id: 'saved' }, t('build_saved', { name: project.name }), ' ', t('home_open_where', { folder: project.name, site: cfg.site_dir || 'family' })));
+      if (b.phase === 'saved' && project.mode === 'folder') {
+        el.append(h('p', { class: 'ok', id: 'saved' }, t('build_saved', { name: project.name })),
+          h('p', { class: 'lead', id: 'open-how' }, t('build_open_how', { folder: project.name, site: cfg.site_dir || 'family' })));
+      }
       if (b.phase === 'ok' && project.mode === 'memory' && !isExample) {
-        el.append(h('p', {}, h('button', { type: 'button', class: 'primary-button', id: 'choose-folder', onclick: () => chooseFolder(w) }, FCApp.store.canFolder() ? t('build_choose_folder') : t('build_save_browser'))),
+        el.append(h('p', { class: 'lead', id: 'save-step' }, t('build_save_step')), h('p', {}, h('button', { type: 'button', class: 'primary-button', id: 'choose-folder', onclick: () => chooseFolder(w) }, FCApp.store.canFolder() ? t('build_choose_folder') : t('build_save_browser'))),
           FCApp.store.canFolder() ? h('p', { class: 'note' }, t('build_folder_note')) : null);
       }
       if ((b.phase === 'ok' && isExample) || (b.phase === 'saved' && project.mode === 'browser')) {
@@ -208,6 +207,11 @@
       if (b.phase === 'saved' || (b.phase === 'ok' && isExample)) {
         el.appendChild(h('p', {}, h('button', { type: 'button', class: 'button', id: 'home', onclick: () => FCApp.show('home') }, t('to_home'))));
       }
+      // optional, so it comes after the steps that matter
+      el.appendChild(h('details', { class: 'later', open: !!cfg.base_url }, h('summary', {}, t('build_later')),
+        h('label', {}, t('build_base_url'),
+          h('input', { type: 'url', id: 'base-url', value: cfg.base_url || '', placeholder: 'https://', onchange: (e) => { cfg.base_url = e.target.value.trim(); w.changed(); } })),
+        h('p', { class: 'note' }, t('build_base_url_note'))));
     },
   };
 })(window);

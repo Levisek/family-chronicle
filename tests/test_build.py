@@ -604,6 +604,9 @@ class TestFocus(Base):
         self.assertFalse((self.site / "cs" / "story").exists())
         self.assertNotIn("story/", self.read("index.html"))
         self.assertIn('href="tree.html"', self.read("index.html"))
+        start = lambda rel: re.search(r'<ul class="start">(.*?)</ul>', self.read(rel), re.S).group(1)
+        self.assertNotIn("Read the story", start("index.html"))   # no story: no link that only leads to the tree
+        self.assertNotIn("Číst příběh", start("cs/index.html"))
         modes = re.search(r'<nav class="modes"[^>]*>(.*?)</nav>', self.read("map.html"), re.S).group(1)
         self.assertNotIn("story/", modes)
         self.assertEqual(self.manifest()["check"], "ok")

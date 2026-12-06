@@ -778,9 +778,10 @@ def _build(cfg: config_module.Config, out: Path, today: date) -> int:
         paragraphs += f'\n<p class="counts">{_e(t["counts"].format(**counts))}</p>'
         pages.page(lang, "index.html", t["site_title"], _template("home.html").substitute(
             title=_e(t["intro_title"]), paragraphs=paragraphs, root="",
-            story_url=f"story/{first_chapter}.html" if first_chapter else "tree.html",
+            story_item=(f'<li><a href="story/{first_chapter}.html">{_e(t["intro_story"])}</a></li>\n'
+                        if first_chapter else ""),
             tree_url="tree.html", map_url="map.html", branches_heading=_e(t["intro_branches"]),
-            cards=_branch_cards(cfg, slugs, lang, t), intro_story=_e(t["intro_story"]),
+            cards=_branch_cards(cfg, slugs, lang, t),
             intro_tree=_e(t["intro_tree"]), intro_map=_e(t["intro_map"])),
             body_class="home", scripts=[], data={}, nav="home")
         # tree
