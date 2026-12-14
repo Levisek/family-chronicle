@@ -30,6 +30,7 @@ their birth years and shows a minimap when it does not fit.
 | ![Settings panel](docs/screenshots/settings.png) | ![Fan chart coloured by country of birth](docs/screenshots/fan-states.png) |
 
 All screenshots come from `example/`, an invented family (the Hubers) that ships with the repo.
+**Live demo:** [levisek.github.io/family-chronicle/](https://levisek.github.io/family-chronicle/) (the same invented family, Czech version under `cs/`).
 
 **Status: work in progress.** It runs my own family site, but it is young as a public project.
 The weakest part right now is touch control on phones: the tree and the map work, but panning,

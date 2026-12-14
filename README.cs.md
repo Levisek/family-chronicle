@@ -31,6 +31,7 @@ narození a když se nevejde na obrazovku, ukáže minimapu.
 
 Všechny snímky obrazovky pocházejí z `example/`, vymyšlené rodiny Huberových, která je součástí
 repozitáře.
+**Živé demo:** [levisek.github.io/family-chronicle/cs/](https://levisek.github.io/family-chronicle/cs/) (stejná vymyšlená rodina, česká verze).
 
 **Stav: rozpracováno.** Běží na něm můj vlastní rodinný web, ale jako veřejný projekt je
 mladý. Nejslabší místo je teď ovládání dotykem na telefonech: strom i mapa fungují, ale posun,
