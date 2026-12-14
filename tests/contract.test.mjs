@@ -38,3 +38,9 @@ test('tree: a person with no recorded sex takes it from the ahnentafel number (i
   assert.match(src, /const bySex = \(o, m, f\) => \(sexOf\(o\) === 'F'/, 'bySex goes through sexOf');
   assert.match(src, /group_parents, bloodline\.map\(\(x\) => row\(x, \{ M: R\.father, F: R\.mother \}\[sexOf\(people\[x\]\)\]/, 'the parents block goes through sexOf');
 });
+
+test('home: the branch list carries the class its card styles target (issue #4)', () => {
+  const home = readFileSync(new URL('templates/home.html', root), 'utf8');
+  assert.match(read('style.css'), /ul\.cards a\b/);
+  assert.match(home, /<ul class="[^"]*\bbranch-list\b[^"]*\bcards\b[^"]*">/);
+});
