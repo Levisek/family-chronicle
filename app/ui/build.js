@@ -40,7 +40,8 @@
     w.rerender();
   }
 
-  async function save(w, project) {
+  // `bar`: the part of the progress bar the saving fills, [from, share]
+  async function save(w, project, bar = [0.85, 0.15]) {
     const s = w.state;
     const result = s.build.result;
     const plan = E().output.plan(project.paths, result, s.cfg.site_dir);
@@ -50,7 +51,7 @@
     const changed = [...pend.keys()].filter((k) => project.files.has(k) && !same(project.files.get(k), pend.get(k)));
     const backups = E().output.backup(project.files, changed, E().output.stamp(new Date()));
     const writes = [...backups, ...pend, ...(project.mode === 'folder' ? plan.writes : [])];
-    const progress = FCApp.progress.tracker(0.85, 0.15);
+    const progress = FCApp.progress.tracker(...bar);
     try {
       for (let i = 0; i < writes.length; i++) {
         if (i % 20 === 0) await progress({ stage: 'save', done: i, total: writes.length, fraction: i / writes.length });
@@ -79,11 +80,19 @@
       const question = p.files.has('site.json') ? t('build_other_family', { name: p.name }) : t('build_foreign_folder', { name: p.name });
       if (!g.confirm(question)) return;
     }
+    // writing can take a while (a large tree, many documents): the progress bar instead of the buttons
+    s.build = { ...s.build, phase: 'saving' };
+    w.rerender();
     // the example's chronicles and documents come along into the new folder
-    for (const [k, v] of s.project.files) if (!p.files.has(k)) await p.write(k, v);
+    const copies = [...s.project.files].filter(([k]) => !p.files.has(k));
+    const progress = FCApp.progress.tracker(0, 0.3);
+    for (let i = 0; i < copies.length; i++) {
+      if (i % 20 === 0) await progress({ stage: 'save', done: i, total: copies.length, fraction: i / copies.length });
+      await p.write(copies[i][0], copies[i][1]);
+    }
     s.project = p;
     FCApp.project = p;
-    await save(w, p);
+    await save(w, p, [0.3, 0.7]);
     FCApp.refreshBanners();
     w.rerender();
   }
@@ -130,12 +139,17 @@
   }
 
   // the same exceptions only once
-  function except(w, texts, reason) {
+  // the item goes away at once; the build runs again after the last one (not at every click: the
+  // list would vanish under the bar and the page jump)
+  function except(w, group, li, reason) {
     const s = w.state;
+    const texts = [...group.texts];
     const have = new Set((s.cfg.check_exceptions || []).map((v) => (typeof v === 'string' ? v : v.text)));
     s.cfg.check_exceptions = [...(s.cfg.check_exceptions || []), ...texts.filter((q) => !have.has(q)).map((q) => ({ text: q, reason }))];
     w.changed();
-    run(w);
+    s.build.groups = s.build.groups.filter((x) => x !== group);
+    if (!s.build.groups.length) run(w);
+    else li.remove();
   }
 
   function findings(w, list) {
@@ -156,11 +170,11 @@
         : x.raw.join('; ');
       const li = h('li', { class: 'finding' }, h('p', {}, text));
       if (x.texts.size && (x.kind === 'date' || x.kind === 'name')) {
-        li.appendChild(h('p', {}, h('button', { type: 'button', class: 'button finding-ok', onclick: () => except(w, [...x.texts], t('finding_reason_other', { pages, living })) }, t('finding_ok_other'))));
+        li.appendChild(h('p', {}, h('button', { type: 'button', class: 'button finding-ok', onclick: () => except(w, x, li, t('finding_reason_other', { pages, living })) }, t('finding_ok_other'))));
       } else if (x.texts.size) {
         // an e-mail or a phone number: the person says why in their own words
         const reason = h('textarea', { 'aria-label': t('finding_reason'), placeholder: t('finding_reason') });
-        const ok = h('button', { type: 'button', class: 'button finding-ok', disabled: true, onclick: () => { if (reason.value.trim()) except(w, [...x.texts], reason.value.trim()); } }, t('finding_ok_plain'));
+        const ok = h('button', { type: 'button', class: 'button finding-ok', disabled: true, onclick: () => { if (reason.value.trim()) except(w, x, li, reason.value.trim()); } }, t('finding_ok_plain'));
         reason.addEventListener('input', () => { ok.disabled = !reason.value.trim(); });
         li.append(reason, h('p', {}, ok));
       }
@@ -182,8 +196,8 @@
         }
         el.appendChild(h('label', {}, t('build_family_name'), h('input', { type: 'text', id: 'family-name', value: s.familyName, oninput: (e) => { s.familyName = e.target.value; } })));
       }
-      el.appendChild(h('p', {}, h('button', { type: 'button', class: 'primary-button', id: 'build', disabled: b.phase === 'running', onclick: () => run(w) }, t('build_start'))));
-      if (b.phase === 'running') el.appendChild(FCApp.progress.bar());
+      el.appendChild(h('p', {}, h('button', { type: 'button', class: 'primary-button', id: 'build', disabled: b.phase === 'running' || b.phase === 'saving', onclick: () => run(w) }, t('build_start'))));
+      if (b.phase === 'running' || b.phase === 'saving') el.appendChild(FCApp.progress.bar());
       if (b.phase === 'error') FCApp.error(el, t('build_error', { error: b.message }));
       if (b.phase === 'failed') {
         FCApp.error(el, t('build_failed'));

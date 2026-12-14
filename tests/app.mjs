@@ -267,8 +267,20 @@ await scenario('chromium_folder', chromium, async (page) => {
   await page.click('#build');
   await page.waitForSelector('#choose-folder', { timeout: 60000 });
   assert((await page.textContent('#build-ok')).includes('not saved yet'), 'an unsaved web does not look finished');
+  // writing into the folder shows how far it is; the buttons of the unsaved state are gone meanwhile
+  await page.evaluate(() => {
+    const seen = (window.__saving = []);
+    new MutationObserver(() => {
+      const label = document.getElementById('build-progress-label');
+      if (label) seen.push([label.textContent, !!document.getElementById('choose-folder')]);
+    }).observe(document.body, { subtree: true, childList: true, characterData: true });
+  });
   await page.click('#choose-folder');
   await page.waitForSelector('#saved', { timeout: 30000 });
+  const saving = await page.evaluate(() => window.__saving);
+  assert(saving.some(([l]) => /Saving into the folder/.test(l)), `no progress while saving: ${JSON.stringify(saving)}`);
+  assert(!saving.some(([, button]) => button), 'the folder button stays while saving');
+  assert(!(await page.$('#build-progress')), 'the progress bar stays after saving');
   assert(!(await page.textContent('#build-ok')).includes('not saved yet'), 'a saved web is not called unsaved');
   const files = await folderList(page, 'family-folder');
   for (const f of ['site.json', 'places.json', 'basemap.geojson', 'family.ged', 'AGENTS.md', 'web/.family-chronicle-output', 'web/family/index.html', 'web/manifest.json']) assert(f in files, `missing ${f}`);
@@ -339,8 +351,21 @@ await scenario('leak_refused', chromium, async (page) => {
   // one item for the date, one for the name with the year: each button silences only what it shows
   assert(await page.locator('#findings > li').count() === 2, `two items, ${await page.locator('#findings > li').count()}: ${(await page.locator('#findings > li > p:first-child').allTextContents()).slice(0, 6).join(' | ')}`);
   assert(!said.includes('daniel was born'), 'the date item quotes the name finding');
+  // an item said to be someone else goes away at once; the build runs again only after the last
+  // one, so the list does not vanish and jump at every click
+  await page.evaluate(() => {
+    window.__bar = false;
+    new MutationObserver(() => { if (document.getElementById('build-progress')) window.__bar = true; }).observe(document.body, { subtree: true, childList: true });
+  });
+  // (the page is not redrawn: the other item stays the same element, so nothing jumps)
+  await page.evaluate(() => { document.querySelector('#findings > li:last-child').__kept = true; });
+  await page.click('#findings > li:first-child .finding-ok');
+  await page.waitForFunction(() => document.querySelectorAll('#findings > li').length === 1, null, { timeout: 5000 });
+  assert(!(await page.evaluate(() => window.__bar)), 'the build ran again after the first of two items');
+  assert(await page.evaluate(() => document.querySelector('#findings > li').__kept === true), 'the list was drawn again');
   await page.click('#findings > li:first-child .finding-ok');
   await page.waitForSelector('#saved', { timeout: 60000 });
+  assert(await page.evaluate(() => window.__bar), 'no progress bar for the build after the last item');
   const site2 = JSON.parse((await folderList(page, 'leak'))['site.json']);
   assert(site2.check_exceptions.some((x) => x.text === '12 March 1990' && /Daniel/.test(x.reason)), 'the exception has no reason in words');
 });
