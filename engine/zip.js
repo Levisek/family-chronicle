@@ -1,8 +1,13 @@
 // A ZIP archive without compression (STORE), names in UTF-8 (general purpose flag bit 11).
+// The entries are marked as made on Unix: some builds of unzip ignore the UTF-8 flag on entries
+// made on MS-DOS (host 0) and garble the accented names.
 // Used for "download the website" and "download a backup" where the browser cannot write a folder.
 //   create(files: Map<string, Uint8Array>, date: Date) -> Uint8Array
 (function (g) {
   'use strict';
+
+  const MADE_BY = 0x0314;               // host system 3 (Unix), version 2.0
+  const FILE_MODE = 0o100644 * 0x10000; // external attributes: a regular file, rw-r--r--
 
   const TABLE = (() => {
     const t = new Uint32Array(256);
@@ -41,10 +46,10 @@
       v.setUint32(18, data.length, true); v.setUint32(22, data.length, true); v.setUint16(26, name.length, true); v.setUint16(28, 0, true);
       local.push(h, name, data);
       const [c, w] = header(46);
-      w.setUint32(0, 0x02014b50, true); w.setUint16(4, 20, true); w.setUint16(6, 20, true); w.setUint16(8, 0x0800, true); w.setUint16(10, 0, true);
+      w.setUint32(0, 0x02014b50, true); w.setUint16(4, MADE_BY, true); w.setUint16(6, 20, true); w.setUint16(8, 0x0800, true); w.setUint16(10, 0, true);
       w.setUint16(12, time, true); w.setUint16(14, day, true); w.setUint32(16, crc, true);
       w.setUint32(20, data.length, true); w.setUint32(24, data.length, true); w.setUint16(28, name.length, true);
-      w.setUint32(42, offset, true);
+      w.setUint32(38, FILE_MODE, true); w.setUint32(42, offset, true);
       central.push(c, name);
       offset += 30 + name.length + data.length;
     }
