@@ -28,6 +28,7 @@
   "color_mode_era": "birth period",
   "color_mode_documented": "evidence",
   "color_documented_yes": "backed by a document",
+  "color_documented_source": "source cited, no scan",
   "color_documented_no": "tree only",
   "color_living": "living (no details)",
   "color_state_unknown": "country unknown",
@@ -49,6 +50,7 @@
   "unverified": "unverified — a candidate, not a confirmed ancestor",
   "unverified_source": "unverified source",
   "tree_only": "From the family tree only, not backed by a document.",
+  "source_only": "A source is cited in the family tree, but no scan of it is published here.",
   "intro_title": "Where we came from",
   "intro": [
     "This site follows one family from its original homes down through the generations, through chronicles, on a timeline and on a map.",

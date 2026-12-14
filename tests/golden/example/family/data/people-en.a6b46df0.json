@@ -9,7 +9,7 @@
    "I3"
   ],
   "partners": {},
-  "relationship": "sám autor",
+  "relationship": "the author",
   "sex": "M",
   "town": "Linz"
  },
@@ -24,7 +24,7 @@
    "date": "1998",
    "place": "Vienna"
   },
-  "death_age": "asi 66 let",
+  "death_age": "about 66 years",
   "documents": [],
   "living": false,
   "marriages": [
@@ -44,7 +44,7 @@
   "partners": {
    "I11": "spouse"
   },
-  "relationship": "dědeček",
+  "relationship": "grandfather",
   "sex": "M",
   "states": [
    [
@@ -76,7 +76,7 @@
    "date": "2008",
    "place": "Vienna"
   },
-  "death_age": "asi 73 let",
+  "death_age": "about 73 years",
   "documents": [],
   "living": false,
   "marriages": [
@@ -96,7 +96,7 @@
   "partners": {
    "I10": "spouse"
   },
-  "relationship": "babička",
+  "relationship": "grandmother",
   "sex": "F",
   "states": [
    [
@@ -123,7 +123,7 @@
    "date": "2019",
    "place": "Vienna"
   },
-  "death_age": "asi 59 let",
+  "death_age": "about 59 years",
   "documents": [],
   "living": false,
   "mentions": [],
@@ -134,7 +134,7 @@
    "I11"
   ],
   "partners": {},
-  "relationship": "bratr matky",
+  "relationship": "brother of mother",
   "sex": "M",
   "sibling_of": "I3",
   "states": [
@@ -157,7 +157,7 @@
    "date": "1971",
    "place": "Vienna"
   },
-  "death_age": "asi 66 let",
+  "death_age": "about 66 years",
   "documents": [
    "death-1971"
   ],
@@ -184,8 +184,9 @@
   "partners": {
    "I15": "spouse"
   },
-  "relationship": "pradědeček",
+  "relationship": "great-grandfather",
   "sex": "M",
+  "sourced": true,
   "states": [
    [
     "austria-hungary",
@@ -211,7 +212,7 @@
    "date": "1980",
    "place": "Linz"
   },
-  "death_age": "asi 72 let",
+  "death_age": "about 72 years",
   "documents": [],
   "living": false,
   "marriages": [
@@ -234,7 +235,7 @@
   "partners": {
    "I14": "spouse"
   },
-  "relationship": "prababička",
+  "relationship": "great-grandmother",
   "sex": "F",
   "states": [
    [
@@ -261,7 +262,7 @@
    "date": "2005",
    "place": "Linz"
   },
-  "death_age": "asi 75 let",
+  "death_age": "about 75 years",
   "documents": [],
   "living": false,
   "marriages": [
@@ -281,7 +282,7 @@
   "partners": {
    "I17": "divorced"
   },
-  "relationship": "sestra dědečka",
+  "relationship": "sister of grandfather",
   "sex": "F",
   "sibling_of": "I5",
   "states": [
@@ -304,7 +305,7 @@
    "date": "1985",
    "place": null
   },
-  "death_age": "asi 58 let",
+  "death_age": "about 58 years",
   "divorced": true,
   "documents": [],
   "living": false,
@@ -322,7 +323,7 @@
   "partners": {
    "I16": "divorced"
   },
-  "relationship": "bývalý manžel sestry dědečka",
+  "relationship": "former husband of sister of grandfather",
   "sex": "M",
   "spouse_of": "I16",
   "town": "Salzburg"
@@ -338,7 +339,7 @@
    "date": "2020",
    "place": "Linz"
   },
-  "death_age": "asi 64 let",
+  "death_age": "about 64 years",
   "documents": [],
   "living": false,
   "mentions": [],
@@ -349,7 +350,7 @@
    "I16"
   ],
   "partners": {},
-  "relationship": "bratranec otce",
+  "relationship": "first cousin of father",
   "sex": "M",
   "states": [
    [
@@ -371,7 +372,7 @@
    "date": "1968",
    "place": "Prague"
   },
-  "death_age": "asi 68 let",
+  "death_age": "about 68 years",
   "documents": [],
   "living": false,
   "marriages": [
@@ -395,7 +396,7 @@
   "partners": {
    "I20": "spouse"
   },
-  "relationship": "pradědeček",
+  "relationship": "great-grandfather",
   "sex": "M",
   "states": [
    [
@@ -429,10 +430,10 @@
   },
   "branch": "common",
   "death": {
-   "date": "3. 11. 2015",
+   "date": "3 Nov 2015",
    "place": "Linz"
   },
-  "death_age": "asi 54 let",
+  "death_age": "about 54 years",
   "death_cause": "heart failure",
   "documents": [
    "death-2015"
@@ -448,7 +449,7 @@
   "partners": {
    "I3": "spouse"
   },
-  "relationship": "otec",
+  "relationship": "father",
   "sex": "M",
   "states": [
    [
@@ -470,7 +471,7 @@
    "date": "1975",
    "place": "Prague"
   },
-  "death_age": "asi 70 let",
+  "death_age": "about 70 years",
   "documents": [],
   "living": false,
   "marriages": [
@@ -490,7 +491,7 @@
   "partners": {
    "I19": "spouse"
   },
-  "relationship": "prababička",
+  "relationship": "great-grandmother",
   "sex": "F",
   "states": [
    [
@@ -527,7 +528,7 @@
    "date": "1999",
    "place": "Prague"
   },
-  "death_age": "asi 69 let",
+  "death_age": "about 69 years",
   "documents": [],
   "living": false,
   "marriages": [
@@ -547,7 +548,7 @@
   "partners": {
    "I22": "spouse"
   },
-  "relationship": "bratr babičky",
+  "relationship": "brother of grandmother",
   "sex": "M",
   "sibling_of": "I6",
   "states": [
@@ -585,7 +586,7 @@
    "date": "2015",
    "place": "Prague"
   },
-  "death_age": "asi 82 let",
+  "death_age": "about 82 years",
   "divorced": false,
   "documents": [],
   "living": false,
@@ -603,7 +604,7 @@
   "partners": {
    "I21": "spouse"
   },
-  "relationship": "manželka bratra babičky",
+  "relationship": "wife of brother of grandmother",
   "sex": "F",
   "spouse_of": "I21",
   "states": [
@@ -641,7 +642,7 @@
    "date": "2021",
    "place": "Prague"
   },
-  "death_age": "asi 61 let",
+  "death_age": "about 61 years",
   "documents": [],
   "living": false,
   "mentions": [],
@@ -652,7 +653,7 @@
    "I22"
   ],
   "partners": {},
-  "relationship": "bratranec otce",
+  "relationship": "first cousin of father",
   "sex": "M",
   "states": [
    [
@@ -679,7 +680,7 @@
    "date": "1944",
    "place": "Kraków"
   },
-  "death_age": "44 let",
+  "death_age": "44 years",
   "death_cause": "killed in the war",
   "documents": [],
   "living": false,
@@ -700,7 +701,7 @@
   "partners": {
    "I25": "spouse"
   },
-  "relationship": "pradědeček",
+  "relationship": "great-grandfather",
   "sex": "M",
   "states": [
    [
@@ -727,7 +728,7 @@
    "date": "1980",
    "place": "Kraków"
   },
-  "death_age": "asi 76 let",
+  "death_age": "about 76 years",
   "documents": [],
   "living": false,
   "marriages": [
@@ -744,7 +745,7 @@
   "partners": {
    "I24": "spouse"
   },
-  "relationship": "prababička",
+  "relationship": "great-grandmother",
   "sex": "F",
   "states": [
    [
@@ -771,7 +772,7 @@
    "date": "1990",
    "place": "Kraków"
   },
-  "death_age": "asi 55 let",
+  "death_age": "about 55 years",
   "documents": [],
   "living": false,
   "mentions": [],
@@ -782,7 +783,7 @@
    "I25"
   ],
   "partners": {},
-  "relationship": "bratr dědečka",
+  "relationship": "brother of grandfather",
   "sex": "M",
   "sibling_of": "I10",
   "states": [
@@ -805,7 +806,7 @@
    "date": "1960",
    "place": "Budapest"
   },
-  "death_age": "asi 62 let",
+  "death_age": "about 62 years",
   "documents": [],
   "living": false,
   "marriages": [
@@ -825,7 +826,7 @@
   "partners": {
    "I28": "spouse"
   },
-  "relationship": "pradědeček",
+  "relationship": "great-grandfather",
   "sex": "M",
   "states": [
    [
@@ -847,7 +848,7 @@
    "date": "1985",
    "place": "Budapest"
   },
-  "death_age": "asi 82 let",
+  "death_age": "about 82 years",
   "documents": [],
   "living": false,
   "marriages": [
@@ -864,7 +865,7 @@
   "partners": {
    "I27": "spouse"
   },
-  "relationship": "prababička",
+  "relationship": "great-grandmother",
   "sex": "F",
   "states": [
    [
@@ -886,7 +887,7 @@
    "date": "1956",
    "place": "Budapest"
   },
-  "death_age": "asi 26 let",
+  "death_age": "about 26 years",
   "documents": [],
   "living": false,
   "mentions": [],
@@ -897,7 +898,7 @@
    "I28"
   ],
   "partners": {},
-  "relationship": "bratr babičky",
+  "relationship": "brother of grandmother",
   "sex": "M",
   "sibling_of": "I11",
   "states": [
@@ -921,7 +922,7 @@
   "partners": {
    "I2": "spouse"
   },
-  "relationship": "matka",
+  "relationship": "mother",
   "sex": "F",
   "town": null
  },
@@ -936,7 +937,7 @@
    "date": "1949",
    "place": "Vienna"
   },
-  "death_age": "asi 71 let",
+  "death_age": "about 71 years",
   "documents": [],
   "living": false,
   "marriages": [
@@ -956,8 +957,9 @@
   "partners": {
    "I31": "spouse"
   },
-  "relationship": "prapradědeček",
+  "relationship": "2× great-grandfather",
   "sex": "M",
+  "sourced": true,
   "states": [
    [
     "austria-hungary",
@@ -975,7 +977,7 @@
  "I31": {
   "ahnentafel": 17,
   "birth": {
-   "date": "kolem 1882",
+   "date": "about 1882",
    "place": "Vienna"
   },
   "branch": "huber",
@@ -999,7 +1001,7 @@
   "partners": {
    "I30": "spouse"
   },
-  "relationship": "praprababička",
+  "relationship": "2× great-grandmother",
   "sex": "F",
   "states": [
    [
@@ -1026,7 +1028,7 @@
    "date": "1955",
    "place": "Vienna"
   },
-  "death_age": "asi 75 let",
+  "death_age": "about 75 years",
   "documents": [],
   "living": false,
   "marriages": [
@@ -1046,7 +1048,7 @@
   "partners": {
    "I34": "spouse"
   },
-  "relationship": "bratr prapradědečka",
+  "relationship": "brother of 2× great-grandfather",
   "sex": "M",
   "sibling_of": "I30",
   "states": [
@@ -1074,7 +1076,7 @@
    "date": "1980",
    "place": "Linz"
   },
-  "death_age": "asi 70 let",
+  "death_age": "about 70 years",
   "documents": [],
   "living": false,
   "mentions": [],
@@ -1085,7 +1087,7 @@
    "I34"
   ],
   "partners": {},
-  "relationship": "bratranec pradědečka",
+  "relationship": "first cousin of great-grandfather",
   "sex": "M",
   "states": [
    [
@@ -1123,7 +1125,7 @@
   "partners": {
    "I32": "spouse"
   },
-  "relationship": "manželka bratra prapradědečka",
+  "relationship": "wife of brother of 2× great-grandfather",
   "sex": "F",
   "spouse_of": "I32",
   "states": [
@@ -1146,7 +1148,7 @@
    "date": "1940",
    "place": "Linz"
   },
-  "death_age": "asi 65 let",
+  "death_age": "about 65 years",
   "documents": [],
   "living": false,
   "marriages": [
@@ -1163,7 +1165,7 @@
   "partners": {
    "I36": "spouse"
   },
-  "relationship": "prapradědeček",
+  "relationship": "2× great-grandfather",
   "sex": "M",
   "states": [
    [
@@ -1182,7 +1184,7 @@
  "I36": {
   "ahnentafel": 19,
   "birth": {
-   "date": "před 1880",
+   "date": "before 1880",
    "place": null
   },
   "branch": "huber",
@@ -1206,7 +1208,7 @@
   "partners": {
    "I35": "spouse"
   },
-  "relationship": "praprababička",
+  "relationship": "2× great-grandmother",
   "sex": "F",
   "states": [
    [
@@ -1228,7 +1230,7 @@
    "date": "1938",
    "place": "Prague"
   },
-  "death_age": "asi 66 let",
+  "death_age": "about 66 years",
   "documents": [],
   "living": false,
   "marriages": [
@@ -1245,7 +1247,7 @@
   "partners": {
    "I38": "spouse"
   },
-  "relationship": "prapradědeček",
+  "relationship": "2× great-grandfather",
   "sex": "M",
   "states": [
    [
@@ -1264,7 +1266,7 @@
  "I38": {
   "ahnentafel": 21,
   "birth": {
-   "date": "před 1880",
+   "date": "before 1880",
    "place": "Prague"
   },
   "branch": "cerny",
@@ -1288,7 +1290,7 @@
   "partners": {
    "I37": "spouse"
   },
-  "relationship": "praprababička",
+  "relationship": "2× great-grandmother",
   "sex": "F",
   "states": [
    [
@@ -1320,7 +1322,7 @@
    "date": "1930",
    "place": "Brno"
   },
-  "death_age": "asi 54 let",
+  "death_age": "about 54 years",
   "documents": [],
   "living": false,
   "marriages": [
@@ -1337,7 +1339,7 @@
   "partners": {
    "I40": "spouse"
   },
-  "relationship": "prapradědeček",
+  "relationship": "2× great-grandfather",
   "sex": "M",
   "states": [
    [
@@ -1363,7 +1365,7 @@
    "I3"
   ],
   "partners": {},
-  "relationship": "sestra",
+  "relationship": "sister",
   "sex": "F",
   "sibling_of": "I1",
   "town": null
@@ -1379,7 +1381,7 @@
    "date": "1962",
    "place": "Brno"
   },
-  "death_age": "asi 82 let",
+  "death_age": "about 82 years",
   "documents": [],
   "living": false,
   "marriages": [
@@ -1396,7 +1398,7 @@
   "partners": {
    "I39": "spouse"
   },
-  "relationship": "praprababička",
+  "relationship": "2× great-grandmother",
   "sex": "F",
   "states": [
    [
@@ -1433,7 +1435,7 @@
    "date": "1925",
    "place": "Kraków"
   },
-  "death_age": "asi 55 let",
+  "death_age": "about 55 years",
   "documents": [],
   "living": false,
   "marriages": [
@@ -1450,7 +1452,7 @@
   "partners": {
    "I42": "spouse"
   },
-  "relationship": "prapradědeček",
+  "relationship": "2× great-grandfather",
   "sex": "M",
   "states": [
    [
@@ -1469,7 +1471,7 @@
  "I42": {
   "ahnentafel": 25,
   "birth": {
-   "date": "kolem 1875",
+   "date": "about 1875",
    "place": "Kraków"
   },
   "branch": "kowalski",
@@ -1493,7 +1495,7 @@
   "partners": {
    "I41": "spouse"
   },
-  "relationship": "praprababička",
+  "relationship": "2× great-grandmother",
   "sex": "F",
   "states": [
    [
@@ -1520,7 +1522,7 @@
    "date": "1915",
    "place": "Vienna"
   },
-  "death_age": "asi 67 let",
+  "death_age": "about 67 years",
   "documents": [],
   "living": false,
   "marriages": [
@@ -1537,7 +1539,7 @@
   "partners": {
    "I44": "spouse"
   },
-  "relationship": "3× pradědeček",
+  "relationship": "3× great-grandfather",
   "sex": "M",
   "states": [
    [
@@ -1564,7 +1566,7 @@
    "date": "1921",
    "place": "Vienna"
   },
-  "death_age": "asi 71 let",
+  "death_age": "about 71 years",
   "documents": [],
   "living": false,
   "marriages": [
@@ -1581,7 +1583,7 @@
   "partners": {
    "I43": "spouse"
   },
-  "relationship": "3× prababička",
+  "relationship": "3× great-grandmother",
   "sex": "F",
   "states": [
    [
@@ -1613,7 +1615,7 @@
    "date": "1930",
    "place": "Budapest"
   },
-  "death_age": "asi 62 let",
+  "death_age": "about 62 years",
   "documents": [],
   "living": false,
   "marriages": [
@@ -1630,7 +1632,7 @@
   "partners": {
    "I46": "spouse"
   },
-  "relationship": "prapradědeček",
+  "relationship": "2× great-grandfather",
   "sex": "M",
   "states": [
    [
@@ -1649,7 +1651,7 @@
   },
   "branch": "kowalski",
   "death": {
-   "date": "po 1930",
+   "date": "after 1930",
    "place": "Budapest"
   },
   "documents": [],
@@ -1668,7 +1670,7 @@
   "partners": {
    "I45": "spouse"
   },
-  "relationship": "praprababička",
+  "relationship": "2× great-grandmother",
   "sex": "F",
   "states": [
    [
@@ -1690,7 +1692,7 @@
    "date": "2001",
    "place": "Linz"
   },
-  "death_age": "asi 67 let",
+  "death_age": "about 67 years",
   "documents": [
    "baptism-1934",
    "marriage-1957"
@@ -1713,8 +1715,9 @@
   "partners": {
    "I6": "spouse"
   },
-  "relationship": "dědeček",
+  "relationship": "grandfather",
   "sex": "M",
+  "sourced": true,
   "states": [
    [
     "austria",
@@ -1735,7 +1738,7 @@
    "date": "2010",
    "place": "Linz"
   },
-  "death_age": "asi 73 let",
+  "death_age": "about 73 years",
   "documents": [
    "marriage-1957"
   ],
@@ -1757,7 +1760,7 @@
   "partners": {
    "I5": "spouse"
   },
-  "relationship": "babička",
+  "relationship": "grandmother",
   "sex": "F",
   "states": [
    [
@@ -1794,7 +1797,7 @@
    "date": "2019",
    "place": "Linz"
   },
-  "death_age": "asi 60 let",
+  "death_age": "about 60 years",
   "documents": [],
   "living": false,
   "marriages": [
@@ -1814,7 +1817,7 @@
   "partners": {
    "I9": "spouse"
   },
-  "relationship": "bratr otce",
+  "relationship": "brother of father",
   "sex": "M",
   "sibling_of": "I2",
   "states": [
@@ -1836,7 +1839,7 @@
    "I9"
   ],
   "partners": {},
-  "relationship": "sestřenice",
+  "relationship": "first cousin",
   "sex": "F",
   "town": null
  },
@@ -1851,7 +1854,7 @@
    "date": "2022",
    "place": "Linz"
   },
-  "death_age": "asi 60 let",
+  "death_age": "about 60 years",
   "divorced": false,
   "documents": [],
   "living": false,
@@ -1869,7 +1872,7 @@
   "partners": {
    "I7": "spouse"
   },
-  "relationship": "manželka bratra otce",
+  "relationship": "wife of brother of father",
   "sex": "F",
   "spouse_of": "I7",
   "states": [

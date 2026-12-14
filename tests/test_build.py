@@ -695,6 +695,49 @@ class TestEvents(Base):
         self.assertFalse(any(e["id"] == "birth-I4" for e in self.events()))
 
 
+class TestSourced(Base):
+    """A source cited in the GEDCOM without a published scan is a level of its own (issue #1 feedback)."""
+
+    def project(self):
+        path = mini_project(self.tmp)
+        ged = path.parent / "tree.ged"
+        ged.write_text(ged.read_text(encoding="utf-8").replace("2 DATE 1895\n", "2 DATE 1895\n1 SOUR @S1@\n", 1),
+                       encoding="utf-8")
+        return path
+
+    def test_cited_source_without_scan_is_marked(self):
+        self.build(self.project())
+        p = self.people()
+        self.assertIs(p["I6"]["sourced"], True)
+        self.assertNotIn("sourced", p["I9"])        # no source at all
+        self.assertNotIn("sourced", p["I1"])        # living: a name only, even with a SOUR
+        note = lambda rel: re.search(r'<p class="tree-only">([^<]*)</p>', self.read(rel)).group(1)
+        self.assertIn("A source is cited in the family tree", note("person/I6.html"))
+        self.assertIn("not backed by a document", note("person/I9.html"))
+        self.assertIn("Prameny jsou uvedeny v rodokmenu", note("cs/person/I6.html"))
+
+
+class TestBranchSummary(Base):
+    def run_build(self, config):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            self.assertEqual(build(config, self.out, TODAY), 0, err.getvalue())
+        return out.getvalue(), err.getvalue()
+
+    def test_people_per_branch_on_stdout(self):
+        out, err = self.run_build(mini_project(self.tmp))
+        self.assertRegex(out, r"People per branch: smith \d+")
+        self.assertNotIn("no people", err)
+
+    def test_branch_listed_after_its_descendant_branch_gets_nobody(self):
+        # I11 is an ancestor of I9, so "smith" (listed first) takes him and "old" stays empty
+        branches = CONFIG["branches"] + [{"key": "old", "name": {"en": "Old", "cs": "Staří"}, "roots": ["I11"]}]
+        out, err = self.run_build(self.edit_config(branches=branches))
+        self.assertIn("old 0", out)
+        self.assertIn("Warning: branch old has no people", err)
+        self.assertIn("deeper branches first", err)
+
+
 class TestDocuments(Base):
     def project(self, docs):
         path = mini_project(self.tmp, documents=docs)

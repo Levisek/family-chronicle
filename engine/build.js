@@ -7,7 +7,7 @@
 //   assets    static: Map<name, bytes> (static/*), fonts: Map<name, bytes> (*.ttf, OFL.txt),
 //             locales: {lang: object} (locales/*.json)
 //   images    ImageAdapter (see documents.js)
-// BuildResult = {ok, files, findings, warnings, approval, manifest, fillIns: [{file, count}]}; `files` keys are relative to
+// BuildResult = {ok, files, findings, warnings, approval, manifest, fillIns: [{file, count}], branchCounts: {key: people}}; `files` keys are relative to
 // the output folder: "<site_dir>/...", "manifest.json", "approval.md".
 (function (g) {
   'use strict';
@@ -199,6 +199,7 @@
       };
       const occupations = p.occupations.map((o) => o.value + (o.date && o.date.year ? ` (${o.date.year})` : ''));
       if (occupations.length) person.occupations = occupations;
+      if (p.hasSource) person.sourced = true;   // a source is cited in the GEDCOM (a scan may or may not be published)
       if (death && death.cause) person.death_cause = death.cause;
       const age = gedcom.ageAtDeath(birth ? birth.date : null, death ? death.date : null, death ? death.age : '');
       if (age) person.death_age = ageText(age[0], age[1], t);
@@ -391,7 +392,7 @@
     return templates.person({
       branch: e(p.branch || 'common'), name: e(p.name), relationship_heading: e(t.person_relationship), relationship: e(p.relationship),
       details: details.join('\n'), parents: parentsHtml, chronicle, documents: docsHtml,
-      tree_only: p.documents.length || p.mentions.length ? '' : `<p class="tree-only">${e(t.tree_only)}</p>`,
+      tree_only: p.documents.length || p.mentions.length ? '' : `<p class="tree-only">${e(p.sourced ? t.source_only : t.tree_only)}</p>`,
       root, map_url: 'map.html', tree_url: 'tree.html', id: e(pid), on_map: e(t.person_on_map), back: e(t.person_back),
     });
   }
@@ -543,6 +544,14 @@
     const eventsByLang = {};
     for (const lang of languages) {
       eventsByLang[lang] = [...events.fromGedcom(tree, scope, places, lang, languages), ...manualEvents.map((x) => ({ ...x }))];
+    }
+    const branchCounts = Object.fromEntries(cfg.branches.map((b) => [b.key, 0]));
+    for (const key of scope.branchOf.values()) if (has(branchCounts, key)) branchCounts[key]++;
+    for (const [key, n] of Object.entries(branchCounts)) {
+      if (!n) {
+        warnings.push(`Warning: branch ${key} has no people: an ancestor belongs to the first branch in `
+          + 'site.json that reaches them, and an earlier branch already takes all of its people. List the deeper branches first.');
+      }
     }
     if (places.missing.size) warnings.push('Warning: places missing from the places file (left off the map): ' + [...places.missing].sort(cmp).join('; '));
 
@@ -734,7 +743,7 @@
     out.set('approval.md', text.utf8(approval));
     out.set('manifest.json', text.utf8(JSON.stringify(manifest, null, 2)));
     await report('done', 1, 1);
-    return { ok: !findings.length, files: out, findings, warnings, approval, manifest, fillIns };
+    return { ok: !findings.length, files: out, findings, warnings, approval, manifest, fillIns, branchCounts };
   }
 
   const api = { build, BuildError, pyJson, cleanHtml };

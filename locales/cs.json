@@ -28,6 +28,7 @@
   "color_mode_era": "doba narození",
   "color_mode_documented": "doložení",
   "color_documented_yes": "doloženo dokladem",
+  "color_documented_source": "pramen uveden, bez skenu",
   "color_documented_no": "jen ve stromu",
   "color_living": "žijící (bez údajů)",
   "color_state_unknown": "stát neznámý",
@@ -49,6 +50,7 @@
   "unverified": "neověřeno — kandidát, ne potvrzený předek",
   "unverified_source": "neověřený pramen",
   "tree_only": "Údaje jen ze stromu, bez dokladu.",
+  "source_only": "Prameny jsou uvedeny v rodokmenu, sken tu ale zveřejněný není.",
   "intro_title": "Odkud jsme přišli",
   "intro": [
     "Tento web sleduje jednu rodinu od původních domovů přes jednotlivé generace — po kronikách, na časové ose i na mapě.",

@@ -123,3 +123,15 @@ test('legendItems: era is a gradient over the range, documented has two swatches
   const doc = C.legendItems('documented', ctx(), [], LABELS);
   assert.deepEqual(doc.map((i) => [i.color, i.label]), [[C.DOCUMENTED, 'yes'], [C.UNDOCUMENTED, 'no']]);
 });
+
+test('documented: a cited source without a scan is a middle level, listed only when someone has it', () => {
+  assert.equal(C.colorFor(dead(1900, { sourced: true, documents: [] }), 'documented', ctx()), C.SOURCED);
+  assert.equal(C.colorFor(dead(1900, { sourced: true, documents: ['d1'] }), 'documented', ctx()), C.DOCUMENTED);
+  assert.notEqual(C.SOURCED, C.DOCUMENTED);
+  assert.notEqual(C.SOURCED, C.UNDOCUMENTED);
+  const labels = { ...LABELS, documented_source: 'cited' };
+  const doc = C.legendItems('documented', ctx(), [dead(1900, { sourced: true })], labels);
+  assert.deepEqual(doc.map((i) => [i.color, i.label]), [[C.DOCUMENTED, 'yes'], [C.SOURCED, 'cited'], [C.UNDOCUMENTED, 'no']]);
+  // nobody with only a cited source in view: no extra swatch
+  assert.equal(C.legendItems('documented', ctx(), [dead(1900, { sourced: true, documents: ['d1'] })], labels).length, 2);
+});

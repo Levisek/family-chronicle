@@ -182,7 +182,7 @@ All paths resolve against the folder of `site.json`, so you can run the build fr
 | `base_url` | public URL, used for `sitemap.xml` |
 | `languages`, `default_language` | for example `["en", "cs"]` and `"en"`. The default language lives at the site root, others under `<lang>/`. Texts come from `locales/<lang>.json`; to add a language, add that file with the same keys as `en.json`. |
 | `site_dir` | name of the folder inside the output that holds the site |
-| `branches[]` | `key`, `name{lang: text}`, `color`, `roots[]` (GEDCOM ids where the branch starts; it includes their ancestors) and optional `chronicle` (path to the default-language `.md`) and `map_chapter`. A branch without a chronicle gets no story page, but still appears in the tree and on the map; with `map_chapter` (the key of another branch) it has no chapter of its own in the film on the map, its stops join that branch's chapter. |
+| `branches[]` | `key`, `name{lang: text}`, `color`, `roots[]` (GEDCOM ids where the branch starts; it includes their ancestors) and optional `chronicle` (path to the default-language `.md`) and `map_chapter`. A branch without a chronicle gets no story page, but still appears in the tree and on the map; with `map_chapter` (the key of another branch) it has no chapter of its own in the film on the map, its stops join that branch's chapter. **The order matters:** an ancestor belongs to the first branch in the list that reaches them, so list the deepest branches first. The build prints the number of people per branch and warns about a branch that got nobody. |
 | `strings{lang: {key: value}}` | overrides any key of `locales/<lang>.json`; nested objects merge key by key. This is where the texts of *your* family go: `intro`, `branch_descriptions{branch key: text}`, `chapters{chronicle slug: {title, short, subtitle}}`. The shipped locales are generic and know no branch. `{root}` and `{root_full}` become the root person's given and full name. |
 | `map_labels` | optional `[{text{lang: text}, lat, lon, kind}]` with `kind` `region` (spaced capitals), `ridge` (small italic capitals) or `town` (a dot and a name). The map has no built-in place names; the camera limits come from your places (bounding box plus a margin), so it fits any part of the world. |
 | `ignore_places` | place names that are too coarse to draw (countries, regions) |
@@ -237,7 +237,7 @@ browser (`localStorage`), nothing is sent anywhere.
   page is painted, so there is no flash of the default colours.
 - **Colours of the family tree**, for the tree and the fan chart: *branches* (the colour from `site.json`), *country
   of birth* (the colour of the flag of the first historical state), *birth period* (older is darker and warmer) and
-  *evidence* (a document backs the person or not). The legend in the tree and the fan chart only says which colours are
+  *evidence* (a published document backs the person, a source is only cited in the GEDCOM, or neither). The legend in the tree and the fan chart only says which colours are
   on; the living always get one neutral colour except in the branch mode. `#colors=era` in the address picks a mode
   for a shared link.
 - **Tree**: a click on a person marks the path to the start (ancestors in the line, for a sibling through the shared

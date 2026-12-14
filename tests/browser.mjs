@@ -209,6 +209,12 @@ async function fan(page, name, where) {
     const n = await page.locator('#fan .sector').count();
     if (n < 8) report(where, `the fan has only ${n} sectors`);
     if (!(await page.locator('#legend li').count())) report(where, 'the fan legend is empty');
+    // the legend lists only branches that are drawn (a branch past the last ring is not in it)
+    const undrawn = await page.evaluate(() => {
+      const drawn = new Set([...document.querySelectorAll('#fan .person[data-branch]')].map((x) => x.dataset.branch));
+      return [...document.querySelectorAll('#legend li[class^="branch-"]')].map((li) => li.className.slice(7)).filter((k) => !drawn.has(k));
+    });
+    if (undrawn.length) report(where, `the fan legend lists branches that are not drawn: ${undrawn.join(', ')}`);
     // the side labels ("father's side") must not run into the footer note
     const clash = await page.evaluate(() => {
       const foot = document.querySelector('.page-sources');

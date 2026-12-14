@@ -119,7 +119,7 @@ branch key, `common` or `other`), `living`, `ahnentafel`, `parents`, `sex` (`M`/
 (values `spouse`/`divorced`/`partner`). Optional: `sibling_of`, `half_sibling`, `spouse_of`, `divorced`,
 `partnership`. Living people additionally have only `town`. Deceased people also have: `town` (birth town),
 `birth` and `death` as `{date, place}`, `documents`, `mentions`, `page` (`person/<id>.html`); optional
-`occupations`, `death_cause`, `death_age` (string), `marriages` (items `{spouse, date, place}`), `states`
+`sourced` (`true` when the GEDCOM cites a source for the person; only for the deceased), `occupations`, `death_cause`, `death_age` (string), `marriages` (items `{spouse, date, place}`), `states`
 (`[[state key, year_from, year_to], ...]`, only with a states file and only when a region is known; never for the
 living, because a state at a given time would give away their age).
 

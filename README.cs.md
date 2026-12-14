@@ -188,7 +188,7 @@ odkudkoli.
 | `base_url` | veřejná adresa, používá se pro `sitemap.xml` |
 | `languages`, `default_language` | například `["en", "cs"]` a `"en"`. Výchozí jazyk leží v kořeni webu, ostatní pod `<lang>/`. Texty se berou z `locales/<lang>.json`; chcete-li přidat jazyk, přidejte tento soubor se stejnými klíči jako `en.json`. |
 | `site_dir` | název složky uvnitř výstupu, která obsahuje web |
-| `branches[]` | `key`, `name{lang: text}`, `color`, `roots[]` (GEDCOM id, kde větev začíná; zahrnuje jejich předky) a volitelně `chronicle` (cesta k `.md` ve výchozím jazyce) a `map_chapter`. Větev bez kroniky nemá stránku s příběhem, ale ve stromu i na mapě se zobrazí; s `map_chapter` (klíč jiné větve) nemá ve filmu na mapě vlastní kapitolu a její zastávky se připojí ke kapitole té větve. |
+| `branches[]` | `key`, `name{lang: text}`, `color`, `roots[]` (GEDCOM id, kde větev začíná; zahrnuje jejich předky) a volitelně `chronicle` (cesta k `.md` ve výchozím jazyce) a `map_chapter`. Větev bez kroniky nemá stránku s příběhem, ale ve stromu i na mapě se zobrazí; s `map_chapter` (klíč jiné větve) nemá ve filmu na mapě vlastní kapitolu a její zastávky se připojí ke kapitole té větve. **Na pořadí záleží:** předek patří první větvi v seznamu, která na něj dosáhne, takže nejhlubší větve uveďte první. Build vypíše počet lidí v každé větvi a upozorní na větev, na kterou nikdo nezbyl. |
 | `strings{lang: {key: value}}` | přepisuje libovolný klíč z `locales/<lang>.json`; vnořené objekty se slučují po klíčích. Sem patří texty *vaší* rodiny: `intro`, `branch_descriptions{branch key: text}`, `chapters{chronicle slug: {title, short, subtitle}}`. Dodávané jazykové soubory jsou obecné a žádnou větev neznají. `{root}` a `{root_full}` se změní na křestní jméno, resp. celé jméno kořenové osoby. |
 | `map_labels` | volitelné `[{text{lang: text}, lat, lon, kind}]`, kde `kind` je `region` (rozložené verzálky), `ridge` (malé kurzivní verzálky) nebo `town` (tečka a název). Mapa nemá žádné vestavěné názvy míst; meze kamery se odvozují z vašich míst (ohraničující obdélník plus okraj), takže se hodí na libovolnou část světa. |
 | `ignore_places` | názvy míst, která jsou příliš hrubá na vykreslení (země, regiony) |
@@ -244,7 +244,7 @@ v prohlížeči (`localStorage`), nic se nikam neodesílá.
   výchozí barvy.
 - **Barvy rodokmenu**, pro strom i vějíř: *větve* (barva ze `site.json`), *země narození*
   (barva vlajky prvního historického státu), *období narození* (starší je tmavší a teplejší)
-  a *doložení* (osobu dokládá dokument, nebo ne). Legenda ve stromu a ve vějíři jen říká, které
+  a *doložení* (osobu dokládá zveřejněný dokument, v GEDCOMu je jen citovaný pramen, nebo nic). Legenda ve stromu a ve vějíři jen říká, které
   barvy jsou zapnuté; živí mají vždy jednu neutrální barvu, kromě režimu podle větví.
   `#colors=era` v adrese vybere režim pro sdílený odkaz.
 - **Strom**: klik na osobu vyznačí cestu ke kořeni (předky v přímé linii, u sourozence přes

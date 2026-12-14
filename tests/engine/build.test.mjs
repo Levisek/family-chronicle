@@ -774,3 +774,28 @@ test('build_without_progress_still_works', async () => {
   const result = await B.build({ files, configPath: 'site.json', assets: ASSETS, today: TODAY, images: fakeImages() });
   assert.ok(result.ok);
 });
+
+// --- source cited, no scan; people per branch (issue #1 feedback) ----------------------------------
+test('cited_source_without_scan_is_marked', async () => {
+  const s = await build(miniProject({ ged: (g) => g.replace('2 DATE 1895\n', '2 DATE 1895\n1 SOUR @S1@\n') }));
+  const p = s.people();
+  assert.equal(p.I6.sourced, true);
+  assert.ok(!('sourced' in p.I9));
+  assert.ok(!('sourced' in p.I1));
+  const note = (rel) => /<p class="tree-only">([^<]*)<\/p>/.exec(s.read(rel))[1];
+  assert.match(note('person/I6.html'), /A source is cited in the family tree/);
+  assert.match(note('person/I9.html'), /not backed by a document/);
+  assert.match(note('cs/person/I6.html'), /Prameny jsou uvedeny v rodokmenu/);
+});
+
+test('branch_listed_after_its_descendant_branch_gets_nobody', async () => {
+  const ok = await build();
+  assert.ok(!ok.warnings.includes('has no people'));
+  assert.deepEqual(ok.r.branchCounts, { smith: ok.r.branchCounts.smith });
+  assert.ok(ok.r.branchCounts.smith > 0);
+  const branches = [...clone(CONFIG.branches), { key: 'old', name: { en: 'Old', cs: 'Staří' }, roots: ['I11'] }];
+  const s = await build(edit({ branches }));
+  assert.equal(s.r.branchCounts.old, 0);
+  assert.match(s.warnings, /Warning: branch old has no people/);
+  assert.match(s.warnings, /deeper branches first/);
+});

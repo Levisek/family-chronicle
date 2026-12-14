@@ -301,6 +301,8 @@ def _people_json(tree, scope, places: Places, living_town: dict, t: dict, lang: 
                        for o in p.occupations]
         if occupations:
             out[pid]["occupations"] = occupations
+        if p.has_source:       # a source is cited in the GEDCOM (a scan may or may not be published)
+            out[pid]["sourced"] = True
         if death and death.cause:
             out[pid]["death_cause"] = death.cause
         age = age_at_death(p.birth.date if p.birth else None,
@@ -571,7 +573,7 @@ def _person_page(pid: str, p: dict, people: dict, chapters: dict, docs: dict, ex
         relationship_heading=_e(t["person_relationship"]), relationship=_e(p["relationship"]),
         details="\n".join(details), parents=parents_html, chronicle=chronicle, documents=docs_html,
         tree_only="" if p["documents"] or p["mentions"] else
-        f'<p class="tree-only">{_e(t["tree_only"])}</p>',
+        f'<p class="tree-only">{_e(t["source_only"] if p.get("sourced") else t["tree_only"])}</p>',
         root=root, map_url="map.html", tree_url="tree.html", id=_e(pid),
         on_map=_e(t["person_on_map"]), back=_e(t["person_back"]))
 
@@ -680,6 +682,15 @@ def _build(cfg: config_module.Config, out: Path, today: date) -> int:
     for lang in languages:
         gedcom_events = from_gedcom(tree, scope, places, lang, tuple(languages))
         events_by_lang[lang] = gedcom_events + [dict(e) for e in manual_events]
+    per_branch = {b["key"]: 0 for b in cfg["branches"]}
+    for key in scope.branch_of.values():
+        if key in per_branch:
+            per_branch[key] += 1
+    for key, n in per_branch.items():
+        if not n:
+            print(f"Warning: branch {key} has no people: an ancestor belongs to the first branch in "
+                  "site.json that reaches them, and an earlier branch already takes all of its people. "
+                  "List the deeper branches first.", file=sys.stderr)
     if places.missing:
         print("Warning: places missing from the places file (left off the map): "
               + "; ".join(sorted(places.missing)), file=sys.stderr)
@@ -868,6 +879,7 @@ def _build(cfg: config_module.Config, out: Path, today: date) -> int:
         for p in problems:
             print(f"  {p}", file=sys.stderr)
         return 1
+    print("People per branch: " + ", ".join(f"{k} {n}" for k, n in per_branch.items()))
     print(f"Done: {len(files)} files in {site}, check ok.")
     return 0
 

@@ -151,7 +151,7 @@
 
   // descendants of the chosen person: lower half circle, each child gets an angle by the number of their leaf descendants
   let MAX_DOWN = 0, UP = 0;
-  let SECTORS = [], MODE = 'branch', ERA = [1700, 2000];   // sectors with their branch colour; colouring shared with the tree
+  let SECTORS = [], DRAWN = new Set(), MODE = 'branch', ERA = [1700, 2000];   // DRAWN: branch keys of the people actually drawn   // sectors with their branch colour; colouring shared with the tree
   function descendants(people, root) {
     const children = {};
     for (const [id, o] of Object.entries(people)) {
@@ -179,7 +179,7 @@
   }
 
   function drawAll(people, root) {
-    SMALL_LABELS = []; SECTORS = [];
+    SMALL_LABELS = []; SECTORS = []; DRAWN = new Set();
     const byAhnentafel = {};
     for (const [id, o] of Object.entries(people)) if (o.ahnentafel != null && !(o.ahnentafel in byAhnentafel)) byAhnentafel[o.ahnentafel] = id;
     const down = descendants(people, root);
@@ -231,7 +231,9 @@
       const o = people[id];
       if (g > MAX_GEN) continue;
       // descendants without a branch of their own (common) get the colour of the chosen person
-      const color = branchColor(g > 0 && o.ahnentafel == null && !(D.branchMap || {})[o.branch] ? people[root].branch : o.branch);
+      const branch = g > 0 && o.ahnentafel == null && !(D.branchMap || {})[o.branch] ? people[root].branch : o.branch;
+      const color = branchColor(branch);
+      DRAWN.add(branch);
       const [pname, prt] = split(o.name);
       const flags = flagsOf(o);
       const rows = [{ text: pname, abbreviate: true }, { text: prt, cls: 'surname' }, { text: years(o), cls: 'years', smaller: true },
@@ -239,7 +241,8 @@
       const relationship = o.relationship || '';
       const chapterTitle = [o.name, years(o), relationship].filter(Boolean).join(' · ');
       const link = personLink(id);
-      const wrap = link ? s('a', { href: link, class: 'person', 'data-id': id }) : s('g', { class: 'person', 'data-id': id });
+      const wrap = link ? s('a', { href: link, class: 'person', 'data-id': id, 'data-branch': branch })
+        : s('g', { class: 'person', 'data-id': id, 'data-branch': branch });
       wrap.append(s('title', {}, chapterTitle));
 
       if (g === 0) {
@@ -289,8 +292,8 @@
   // the legend says what the colours mean (the mode is chosen in the settings panel)
   function drawLegend() {
     const el = document.getElementById('legend');
-    const used = new Set(Object.values(PEOPLE).filter((o) => !o.spouse_of && !o.sibling_of).map((o) => o.branch));
-    const ul = C.legend(el, { mode: MODE, visible: SECTORS.map((x) => x.o), range: ERA, visibleBranches: used });
+    // only the branches that are drawn: past the last ring (10 generations) a branch is not in the legend
+    const ul = C.legend(el, { mode: MODE, visible: SECTORS.map((x) => x.o), range: ERA, visibleBranches: DRAWN });
     const li = document.createElement('li'); li.className = 'unknown';
     const sw = document.createElement('span'); sw.className = 'swatch';
     li.append(sw, document.createTextNode(T.fan_unknown));

@@ -181,7 +181,7 @@
     target.append(el('p', { class: 'mode' }, T.colors_label + ': ' + T['color_mode_' + mode]));
     const ul = el('ul');
     const labels = { state_unknown: T.color_state_unknown, era_unknown: T.color_era_unknown, documented_yes: T.color_documented_yes,
-      documented_no: T.color_documented_no, living: T.color_living };
+      documented_source: T.color_documented_source, documented_no: T.color_documented_no, living: T.color_living };
     const ctx = { ...D, range, language: D.language, visibleBranches };
     for (const it of Col.legendItems(mode, ctx, visible, labels)) {
       if (it.kind === 'branch') ul.append(el('li', { class: 'branch-' + it.branch }, el('span', { class: 'swatch' }), it.label));

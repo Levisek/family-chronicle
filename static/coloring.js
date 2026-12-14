@@ -6,7 +6,7 @@
   'use strict';
 
   const MODES = ['branch', 'state', 'era', 'documented'];
-  const LIVING = '#cbc3b3', UNKNOWN = '#e2d8c3', DOCUMENTED = '#4e8a4c', UNDOCUMENTED = '#c4ab7c';
+  const LIVING = '#cbc3b3', UNKNOWN = '#e2d8c3', DOCUMENTED = '#4e8a4c', SOURCED = '#a3b46e', UNDOCUMENTED = '#c4ab7c';
   const MAX_STATE_NAMES = 2;      // the legend lists at most the oldest and the newest name of a flag
 
   const yearOf = (s) => { const m = /(\d{4})/.exec(s || ''); return m ? +m[1] : null; };
@@ -50,7 +50,8 @@
     if (person.living) return LIVING;
     if (mode === 'state') { const f = flagsOf(person, ctx, ctx.language)[0]; return f ? f.color || UNKNOWN : UNKNOWN; }
     if (mode === 'era') { const y = birthYear(person); return y ? eraColor(y, ctx.range) : UNKNOWN; }
-    return (person.documents || []).length ? DOCUMENTED : UNDOCUMENTED;
+    if ((person.documents || []).length) return DOCUMENTED;
+    return person.sourced ? SOURCED : UNDOCUMENTED;   // a source cited in the GEDCOM, but no published scan
   }
 
   // what the legend of a mode lists: [{kind, label?, color?, flag?, branch?}] for the people that are visible.
@@ -85,12 +86,15 @@
       items.push({ kind: 'swatch', color: UNKNOWN, label: labels.era_unknown });
     } else {
       items.push({ kind: 'swatch', color: DOCUMENTED, label: labels.documented_yes });
+      if (visible.some((p) => !p.living && p.sourced && !(p.documents || []).length)) {
+        items.push({ kind: 'swatch', color: SOURCED, label: labels.documented_source });
+      }
       items.push({ kind: 'swatch', color: UNDOCUMENTED, label: labels.documented_no });
     }
     if (visible.some((p) => p.living)) items.push({ kind: 'swatch', color: LIVING, label: labels.living });
     return items;
   }
 
-  const api = { MODES, LIVING, UNKNOWN, DOCUMENTED, UNDOCUMENTED, parseMode, eraRange, eraColor, flagsOf, colorFor, legendItems };
+  const api = { MODES, LIVING, UNKNOWN, DOCUMENTED, SOURCED, UNDOCUMENTED, parseMode, eraRange, eraColor, flagsOf, colorFor, legendItems };
   if (typeof module !== 'undefined') module.exports = api; else g.Coloring = api;
 })(typeof window !== 'undefined' ? window : globalThis);
