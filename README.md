@@ -355,7 +355,7 @@ root gets `--no-sandbox` automatically. If Chromium cannot start for lack of use
 to the `output` name from `book.json`, next to it.
 
 `book.json` keys: `site` (path to `site.json`), `title`, `subtitle`, `tagline`, `colophon`,
-`output`, `language`, `include_hidden` (a JSON `true` or `false`; any other value is an error), and `images[]` (`chronicle`, `after_text` = a snippet of
+`output`, `language`, `page_size` (`"A4"`, the default, or `"Letter"`), `include_hidden` (a JSON `true` or `false`; any other value is an error), and `images[]` (`chronicle`, `after_text` = a snippet of
 the paragraph the image follows, `source`, optional `crop` as `[x0, y0, x1, y1]` in pixels,
 `caption`).
 
