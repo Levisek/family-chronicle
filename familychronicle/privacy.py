@@ -274,6 +274,8 @@ def _json_strings(obj, lines: list[str], strings: list[str]) -> None:
             flat.append(str(k))
             if isinstance(v, (dict, list)):
                 _json_strings(v, lines, strings)
+            elif k == "ahnentafel" and type(v) is int:
+                pass    # the site's own ancestor number; nine digits from generation 28 (issue #1)
             else:
                 flat.append(str(v))
                 if isinstance(v, str):

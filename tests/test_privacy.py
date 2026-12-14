@@ -133,6 +133,18 @@ class Check(CheckHelper):
             with self.subTest(name):
                 self.assertGreaterEqual(len(self.run_check({name: content})), 1)
 
+    def test_ahnentafel_number_is_not_a_phone(self):
+        # from generation 28 the ahnentafel number has nine digits (issue #1)
+        pre = '(self.FC_DATA=self.FC_DATA||{})["data/people-en.0123abcd.json"]='
+        for n in (134217728, 2 ** 39):
+            body = '{"I1":{"name":"Ancestor","ahnentafel":%d}}' % n
+            with self.subTest(n):
+                self.assertEqual(self.run_check({"data/people-en.0123abcd.json": body}), [])
+                self.assertEqual(self.run_check({"data/people-en.0123abcd.js": pre + body + ";\n"}), [])
+        # the same number anywhere else is still a phone number
+        self.assertTrue(self.run_check({"a.json": '{"tel":134217728}'}))
+        self.assertTrue(self.run_check({"a.json": '{"ahnentafel":"603 123 456"}'}))
+
     def test_data_script_twin_checked_as_json(self):
         # data/*.js is the JSON wrapped for opening from disk; it is checked like the JSON itself
         pre = '(self.FC_DATA=self.FC_DATA||{})["data/people-en.0123abcd.json"]='

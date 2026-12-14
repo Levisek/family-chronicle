@@ -337,7 +337,11 @@
     };
     if (Array.isArray(obj)) obj.forEach(value);
     else if (obj !== null && typeof obj === 'object') {
-      for (const [k, v] of Object.entries(obj)) { strings.push(String(k)); flat.push(String(k)); value(v); }
+      for (const [k, v] of Object.entries(obj)) {
+        strings.push(String(k)); flat.push(String(k));
+        // the site's own ancestor number; nine digits from generation 28 (issue #1)
+        if (!(k === 'ahnentafel' && Number.isInteger(v))) value(v);
+      }
     }
     if (flat.length) lines.push(flat.join(' | '));
   }

@@ -196,6 +196,18 @@ test('invisible_characters', () => {
   }
 });
 
+test('ahnentafel_number_is_not_a_phone', () => {
+  // from generation 28 the ahnentafel number has nine digits (issue #1)
+  const pre = '(self.FC_DATA=self.FC_DATA||{})["data/people-en.0123abcd.json"]=';
+  for (const n of [134217728, 2 ** 39]) {
+    const body = `{"I1":{"name":"Ancestor","ahnentafel":${n}}}`;
+    assert.deepEqual(runCheck({ 'data/people-en.0123abcd.json': body }), [], String(n));
+    assert.deepEqual(runCheck({ 'data/people-en.0123abcd.js': pre + body + ';\n' }), [], String(n));
+  }
+  assert.ok(runCheck({ 'a.json': '{"tel":134217728}' }).length >= 1);
+  assert.ok(runCheck({ 'a.json': '{"ahnentafel":"603 123 456"}' }).length >= 1);
+});
+
 test('report_texts_like_python', () => {
   assert.deepEqual(runCheck({ 'b.txt': 'tel 603 123 456', 'a.html': '<p>John Smith, 1995</p>', 'documents/x.webp': new Uint8Array([1]) }), [
     'a.html: year of a living person next to the name " john smith, 1995 "',
