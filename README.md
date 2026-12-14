@@ -346,7 +346,8 @@ edge of the data shows.
 ```
 
 The book takes the same chronicles, one chapter per branch that has one, with footnotes as
-"Sources" at the end of each chapter, and typesets them in EB Garamond through headless Chromium
+"Sources" at the end of each chapter and a contents page with the title, the subtitle (from
+`strings.<lang>.chapters` in `site.json`) and the page number of each chapter, and typesets them in EB Garamond through headless Chromium
 (found as `chromium`, `chromium-browser`, `google-chrome`, `google-chrome-stable`, `chrome`, in
 the macOS app bundles of Chrome or Chromium, via the `CHROME` environment variable, in
 Playwright's download in `~/.cache`, or pass `--chrome PATH`). The browser's sandbox stays on; only

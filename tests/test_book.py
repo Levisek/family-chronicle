@@ -241,6 +241,58 @@ class BookCheckTest(unittest.TestCase):
         self.assertFalse((site / "fake-chrome.called").exists())      # the browser never ran
 
 
+class ContentsTest(BuildMixin, unittest.TestCase):
+    def contents(self, h):
+        return h[h.index('<div class="contents">'):h.index('<section class="chapter"')]
+
+    def test_titles_and_subtitles_of_the_chapters(self):
+        c = self.contents(self.build())
+        self.assertIn(">The Hubers of Vienna and Linz</a>", c)
+        self.assertIn('<div class="sub">From Vienna to Linz</div>', c)
+        self.assertIn(">The Černýs of Prague and Brno</a>", c)
+        self.assertIn('<div class="sub">From Prague to Brno</div>', c)
+        self.assertEqual(c.count('<span class="num" data-chapter='), 2)
+
+    def test_titles_in_the_language_of_the_book(self):
+        h = self.build(dict(example_book(), images=[]), language="cs")
+        for title in re.findall(r"<h1>(.*?)</h1>", h):
+            self.assertIn(f">{title}</a>", self.contents(h))
+
+    def test_branch_name_without_a_heading_and_no_subtitle(self):
+        item = book._contents_item(3, "<p>Text.</p>", "Huber", "")
+        self.assertIn('<a href="#c3"', item)
+        self.assertIn(">Huber</a>", item)
+        self.assertNotIn('class="sub"', item)
+
+    def test_markup_of_the_heading_is_left_out_and_the_subtitle_escaped(self):
+        item = book._contents_item(0, '<h1 id="x">The <em>Neptun</em> &amp; us<sup id="r"><a href="#n">1</a></sup></h1>',
+                                   "Huber", "Salt <& iron>")
+        self.assertIn(">The Neptun &amp; us</a>", item)
+        self.assertIn('<div class="sub">Salt &lt;&amp; iron&gt;</div>', item)
+
+    def test_page_numbers_go_into_their_slots(self):
+        h = book.fill_page_numbers(self.build(), {0: 3, 1: 12})
+        self.assertIn('<span class="num" data-chapter="0">3</span>', h)
+        self.assertIn('<span class="num" data-chapter="1">12</span>', h)
+        self.assertIn('data-chapter="1"></span>', book.fill_page_numbers(self.build(), {0: 3}))
+
+    def test_numbers_match_the_pages_of_a_printed_book(self):
+        """In a real browser: each number in the contents is the page with the heading of that chapter."""
+        import pymupdf
+        try:
+            chrome = book.find_chrome()
+        except book.ChromeNotFound:
+            self.skipTest("no Chromium")
+        h = self.build()
+        pdf = Path(self.tmp.name) / "book.pdf"
+        book.make_pdf(h, pdf, chrome, Path(self.tmp.name))
+        with pymupdf.open(pdf) as doc:
+            lines = [line.strip() for line in doc[1].get_text().splitlines()]
+            for title in ("The Hubers of Vienna and Linz", "The Černýs of Prague and Brno"):
+                number = int(lines[lines.index(title) + 1])
+                self.assertIn(title, " ".join(doc[number - 1].get_text().split()))
+
+
 class ChromeCommandTest(unittest.TestCase):
     def test_no_sandbox_only_for_root(self):
         out, page = Path("/tmp/x.pdf"), Path("/tmp/b.html")
