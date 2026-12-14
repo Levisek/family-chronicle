@@ -24,3 +24,17 @@ test('no leftover keys or identifiers from the old data format', () => {
     for (const re of banned) assert.ok(!re.test(src), `${f}: ${re}`);
   }
 });
+
+test('tree: a person with no recorded sex takes it from the ahnentafel number (issue #3)', () => {
+  const src = code(read('tree.js'));
+  const line = src.match(/const sexOf = [^\n]*;/);
+  assert.ok(line, 'tree.js defines sexOf');
+  const sexOf = new Function(`${line[0]} return sexOf;`)();
+  assert.equal(sexOf({ sex: '', ahnentafel: 33 }), 'F');   // odd = mother
+  assert.equal(sexOf({ sex: '', ahnentafel: 32 }), 'M');
+  assert.equal(sexOf({ sex: 'M', ahnentafel: 33 }), 'M');  // recorded sex wins
+  assert.equal(sexOf({ sex: '', ahnentafel: 1 }), '');     // the root has no parity
+  assert.equal(sexOf({ sex: '', ahnentafel: null }), '');
+  assert.match(src, /const bySex = \(o, m, f\) => \(sexOf\(o\) === 'F'/, 'bySex goes through sexOf');
+  assert.match(src, /group_parents, bloodline\.map\(\(x\) => row\(x, \{ M: R\.father, F: R\.mother \}\[sexOf\(people\[x\]\)\]/, 'the parents block goes through sexOf');
+});

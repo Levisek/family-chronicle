@@ -48,7 +48,9 @@
     return w;
   }
   const nameGenitive = (id) => (LANGUAGE === 'cs' ? people[id].name.split(' ').map((w) => genitiveWord(w, people[id].sex === 'F')).join(' ') : people[id].name);
-  const bySex = (o, m, f) => (o.sex === 'F' ? f : m);
+  // recorded sex wins; without it an ancestor's ahnentafel number decides (odd = mother), as in view.js
+  const sexOf = (o) => o.sex || (o.ahnentafel > 1 ? (o.ahnentafel % 2 ? 'F' : 'M') : '');
+  const bySex = (o, m, f) => (sexOf(o) === 'F' ? f : m);
   const rel = (key, id) => T.roles_of[key].replace('{x}', nameGenitive(id));
   // only where the formal relationship is long ("brother of great-grandfather", "husband of sister..."); "brother of father" or "cousin" stay
   const isLong = (o) => { const f = o.relationship || ''; return /pra|great|×/i.test(f) || f.split(' ').length >= 3; };
@@ -948,7 +950,7 @@
     const block = (title, items) => el('div', { class: 'r-block' }, el('h4', { text: title }), el('ul', null, ...items));
     const sectionEl = el('section', { class: 'p-family' }, el('h3', { text: T.family }));
     const childRow = (d) => row(d, bySex(people[d], R.son, R.daughter));
-    if (bloodline.length) sectionEl.append(block(T.group_parents, bloodline.map((x) => row(x, people[x].sex === 'M' ? R.father : people[x].sex === 'F' ? R.mother : T.parent_lc))));
+    if (bloodline.length) sectionEl.append(block(T.group_parents, bloodline.map((x) => row(x, { M: R.father, F: R.mother }[sexOf(people[x])] || T.parent_lc))));
     const leftover = new Set(child);
     for (const pa of partners) {
       const after = people[pa], union = (o.partners || {})[pa] || (after.partners || {})[id] || '';
