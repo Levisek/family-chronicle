@@ -206,8 +206,10 @@ await scenario('chromium_folder', chromium, async (page) => {
   await nextTo(page, 6);
   await page.click('#build');
   await page.waitForSelector('#choose-folder', { timeout: 60000 });
+  assert((await page.textContent('#build-ok')).includes('not saved yet'), 'an unsaved web does not look finished');
   await page.click('#choose-folder');
   await page.waitForSelector('#saved', { timeout: 30000 });
+  assert(!(await page.textContent('#build-ok')).includes('not saved yet'), 'a saved web is not called unsaved');
   const files = await folderList(page, 'family-folder');
   for (const f of ['site.json', 'places.json', 'basemap.geojson', 'family.ged', 'AGENTS.md', 'web/.family-chronicle-output', 'web/family/index.html', 'web/manifest.json']) assert(f in files, `missing ${f}`);
   assert(JSON.parse(files['web/manifest.json']).check === 'ok', 'manifest check is not ok');

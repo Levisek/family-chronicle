@@ -188,7 +188,7 @@
       }
       if (b.phase === 'refused') FCApp.error(el, t('build_refused', { reason: b.reason }));
       if (['ok', 'saved', 'refused'].includes(b.phase)) {
-        el.appendChild(h('p', { class: 'ok', id: 'build-ok', role: 'status' }, t('build_ok', { files: b.result.files.size }), ' ', t('build_time', { seconds: (b.ms / 1000).toLocaleString(FCApp.lang, { maximumFractionDigits: 1 }) })));
+        el.appendChild(h('p', { class: 'ok', id: 'build-ok', role: 'status' }, t(b.phase === 'ok' && project.mode === 'memory' && !isExample ? 'build_ok_unsaved' : 'build_ok', { files: b.result.files.size }), ' ', t('build_time', { seconds: (b.ms / 1000).toLocaleString(FCApp.lang, { maximumFractionDigits: 1 }) })));
       }
       if (['ok', 'saved', 'refused'].includes(b.phase) && (b.result.fillIns || []).length) {
         el.appendChild(h('ul', { class: 'note', id: 'fill-ins' }, b.result.fillIns.map((x) => h('li', {}, t('build_fill_ins', { file: x.file, n: x.count })))));
