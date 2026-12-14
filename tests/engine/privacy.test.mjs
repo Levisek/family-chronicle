@@ -309,8 +309,8 @@ test('casefold_like_python', () => {
 test('exception_for_name_finding_works', () => {
   // the finding of a year next to a name quotes the text without accents; that quote as an
   // exception must silence it (else a person can never get past a namesake)
-  const living = [[['Anna', 'Červeňáková'], [gd(1952, null, null, '1952')]]];
-  const files = { 'person/I9.html': '<p>Rudolf Červeňák, born 1951, died 1952, age at death about a year</p>' };
+  const living = [[['Věra', 'Bednaříková'], [gd(1952, null, null, '1952')]]];
+  const files = { 'person/I9.html': '<p>Bohumil Bednařík, born 1951, died 1952, age at death about a year</p>' };
   const found = runCheck(files, living);
   assert.equal(found.length, 1, found.join('\n'));
   const text = /"(.*)"$/s.exec(found[0])[1];
@@ -319,13 +319,13 @@ test('exception_for_name_finding_works', () => {
 
 test('whose_finding', () => {
   // which living people a finding's text belongs to (the app says it in words)
-  const tree = G.parse(['0 HEAD', '0 @A@ INDI', '1 NAME Anna /Červeňáková/', '1 SEX F', '1 BIRT', '2 DATE 1952', '1 FAMC @F@',
-    '0 @B@ INDI', '1 NAME Ludmila /Skotnicová/', '1 SEX F', '1 BIRT', '2 DATE SEP 1944', '1 FAMC @F@',
-    '0 @C@ INDI', '1 NAME Rudolf /Červeňák/', '1 BIRT', '2 DATE 1951', '1 DEAT', '2 DATE 1952', '1 FAMS @F@', '0 @F@ FAM', '1 HUSB @C@', '1 CHIL @A@', '1 CHIL @B@', '0 TRLR', ''].join('\n'));
+  const tree = G.parse(['0 HEAD', '0 @A@ INDI', '1 NAME Věra /Bednaříková/', '1 SEX F', '1 BIRT', '2 DATE 1952', '1 FAMC @F@',
+    '0 @B@ INDI', '1 NAME Ludmila /Šindelářová/', '1 SEX F', '1 BIRT', '2 DATE SEP 1944', '1 FAMC @F@',
+    '0 @C@ INDI', '1 NAME Bohumil /Bednařík/', '1 BIRT', '2 DATE 1951', '1 DEAT', '2 DATE 1952', '1 FAMS @F@', '0 @F@ FAM', '1 HUSB @C@', '1 CHIL @A@', '1 CHIL @B@', '0 TRLR', ''].join('\n'));
   const scope = S.determineScope(tree, { root: 'A' }, new Date(2026, 10, 26));
   assert.deepEqual(PV.whoseFinding('9. 1944', tree, scope), ['B']);
   assert.deepEqual(PV.whoseFinding('Sep 1944', tree, scope), ['B']);
-  assert.deepEqual(PV.whoseFinding('   rudolf cervenak   born  1951   died  1952   age', tree, scope), ['A']);
+  assert.deepEqual(PV.whoseFinding('   bohumil bednarik   born  1951   died  1952   age', tree, scope), ['A']);
   assert.deepEqual(PV.whoseFinding('nothing here', tree, scope), []);
 });
 
@@ -337,8 +337,8 @@ test('accented_exception_does_not_hide_another_spelling', () => {
 });
 
 test('exception_for_name_finding_across_a_line_break', () => {
-  const living = [[['Anna', 'Červeňáková'], [gd(1952, null, null, '1952')]]];
-  const files = { 'person/I9.html': '<p>Rudolf Červeňák\n born 1951,\n died 1952, age at death about a year</p>' };
+  const living = [[['Věra', 'Bednaříková'], [gd(1952, null, null, '1952')]]];
+  const files = { 'person/I9.html': '<p>Bohumil Bednařík\n born 1951,\n died 1952, age at death about a year</p>' };
   const found = runCheck(files, living);
   assert.equal(found.length, 1, found.join('\n'));
   const text = /"(.*)"$/s.exec(found[0])[1];
