@@ -29,6 +29,23 @@ class BuildMixin:
         self.addCleanup(self.tmp.cleanup)
         return book.build_html(cfg, spec, Path(self.tmp.name), ROOT / "fonts", today=TODAY)
 
+    def print_pdf(self, h):
+        """The book printed in a real browser; skipped without Chromium. Where the browser cannot
+        use its sandbox (restricted user namespaces, e.g. AppArmor on Ubuntu 24.04+), the test prints
+        without it: the page is our own example, and the point is the layout, not the sandbox."""
+        try:
+            chrome = book.find_chrome()
+        except book.ChromeNotFound:
+            self.skipTest("no Chromium")
+        pdf = Path(self.tmp.name) / "book.pdf"
+        try:
+            book.make_pdf(h, pdf, chrome, Path(self.tmp.name))
+        except RuntimeError as e:
+            if "sandbox" not in str(e):
+                raise
+            book.make_pdf(h, pdf, chrome, Path(self.tmp.name), no_sandbox=True)
+        return pdf
+
 
 
 class BookHtmlTest(BuildMixin, unittest.TestCase):
@@ -151,14 +168,8 @@ class PageSizeTest(BuildMixin, unittest.TestCase):
     def test_title_page_fits_on_one_sheet(self):
         """In a real browser: the contents come right after the title page."""
         import pymupdf
-        try:
-            chrome = book.find_chrome()
-        except book.ChromeNotFound:
-            self.skipTest("no Chromium")
         for size, sheet in (("A4", (595, 842)), ("Letter", (612, 792))):
-            h = self.build(dict(example_book(), page_size=size))
-            pdf = Path(self.tmp.name) / "book.pdf"
-            book.make_pdf(h, pdf, chrome, Path(self.tmp.name))
+            pdf = self.print_pdf(self.build(dict(example_book(), page_size=size)))
             with pymupdf.open(pdf) as doc:
                 self.assertEqual((round(doc[0].rect.width), round(doc[0].rect.height)), sheet)
                 self.assertIn("Contents", doc[1].get_text())
@@ -279,13 +290,7 @@ class ContentsTest(BuildMixin, unittest.TestCase):
     def test_numbers_match_the_pages_of_a_printed_book(self):
         """In a real browser: each number in the contents is the page with the heading of that chapter."""
         import pymupdf
-        try:
-            chrome = book.find_chrome()
-        except book.ChromeNotFound:
-            self.skipTest("no Chromium")
-        h = self.build()
-        pdf = Path(self.tmp.name) / "book.pdf"
-        book.make_pdf(h, pdf, chrome, Path(self.tmp.name))
+        pdf = self.print_pdf(self.build())
         with pymupdf.open(pdf) as doc:
             lines = [line.strip() for line in doc[1].get_text().splitlines()]
             for title in ("The Hubers of Vienna and Linz", "The Černýs of Prague and Brno"):
