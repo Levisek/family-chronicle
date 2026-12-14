@@ -13,6 +13,20 @@
     try { return path && p.files.has(path) ? JSON.parse(dec.decode(p.files.get(path))) : null; } catch (e) { return null; }
   }
 
+  // the website is not kept in the app (only in the folder or a ZIP): built again in memory and shown
+  async function preview(p, cfg, info) {
+    info.textContent = p.mode === 'folder' ? t('home_open_where', { folder: p.name, site: cfg.site_dir || 'family' }) : '';
+    const tab = FCApp.preview.open();
+    if (!tab) { info.textContent = t('preview_blocked'); return; }
+    try {
+      const result = await E().build.build({ files: p.files, configPath: 'site.json', assets: FCApp.data.assets(), today: new Date(), images: FCApp.images.adapter });
+      if (result.ok) tab.show(result.files, FCApp.preview.startPage(result.files, cfg.site_dir || 'family'));
+      else tab.fail(t('preview_failed'));
+    } catch (e) {
+      tab.fail(t('build_error', { error: e.message }));
+    }
+  }
+
   FCApp.ui = FCApp.ui || {};
   FCApp.ui.home = (el) => {
     const p = FCApp.project;
@@ -32,9 +46,7 @@
       h('p', { class: 'lead', id: 'home-counts' }, `${t('home_counts', { people, branches: (cfg.branches || []).length, places: nPlaces })} · ${where}`),
       h('div', { class: 'home-actions' },
         h('button', { type: 'button', class: 'primary-button', id: 'home-build', onclick: () => FCApp.wizard.open(p, 6) }, t('home_build')),
-        h('button', { type: 'button', class: 'button', id: 'home-open', onclick: () => {
-          info.textContent = p.mode === 'folder' ? t('home_open_where', { folder: p.name, site: cfg.site_dir || 'family' }) : t('home_open_zip');
-        } }, t('home_open')),
+        h('button', { type: 'button', class: 'button', id: 'home-open', onclick: () => preview(p, cfg, info) }, t('home_open')),
         missing ? h('button', { type: 'button', class: 'button', id: 'home-places', onclick: () => FCApp.wizard.open(p, 4) }, t('home_places_missing', { n: missing })) : null,
         h('button', { type: 'button', class: 'button', id: 'home-new-gedcom', onclick: () => FCApp.wizard.open(p, 1) }, t('home_new_gedcom')),
         h('button', { type: 'button', class: 'button', id: 'home-settings', onclick: () => FCApp.wizard.open(p, 1) }, t('home_settings')),

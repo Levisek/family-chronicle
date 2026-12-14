@@ -65,6 +65,7 @@ before it is saved: if a birth date of a living person would get out, nothing is
 
 From the home screen of a saved family you can:
 
+- **View the website** in a new tab, straight from the app: no need to find `index.html` in the folder.
 - **Load a newer GEDCOM** after more research. The app pairs the people of the new file with the
   old one, asks about the unclear ones and shows what changed; your settings and chronicles move
   over to the new file.

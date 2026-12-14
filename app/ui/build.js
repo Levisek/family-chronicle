@@ -201,6 +201,12 @@
         el.append(h('p', { class: 'lead', id: 'save-step' }, t('build_save_step')), h('p', {}, h('button', { type: 'button', class: 'primary-button', id: 'choose-folder', onclick: () => chooseFolder(w) }, FCApp.store.canFolder() ? t('build_choose_folder') : t('build_save_browser'))),
           FCApp.store.canFolder() ? h('p', { class: 'note' }, t('build_folder_note')) : null);
       }
+      if (['ok', 'saved'].includes(b.phase)) {
+        const preview = h('p', {}, h('button', { type: 'button', class: b.phase === 'saved' || isExample ? 'primary-button' : 'button', id: 'preview-web', onclick: () => {
+          if (!FCApp.preview.show(b.result.files, cfg.site_dir || 'family')) w.message(t('preview_blocked'));
+        } }, t('preview_open')));
+        el.appendChild(preview);
+      }
       if ((b.phase === 'ok' && isExample) || (b.phase === 'saved' && project.mode === 'browser')) {
         el.appendChild(h('p', {}, h('button', { type: 'button', class: 'button', id: 'download-web', onclick: () => project.downloadWeb(b.result.files) }, t('build_download_web'))));
       }

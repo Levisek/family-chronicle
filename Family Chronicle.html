@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https://*.tile.opentopomap.org https://server.arcgisonline.com; connect-src https://nominatim.openstreetmap.org; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https://*.tile.opentopomap.org https://server.arcgisonline.com; connect-src https://nominatim.openstreetmap.org; style-src 'self' blob:; font-src 'self' blob:; script-src 'self' blob:; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Family Chronicle</title>
@@ -57,6 +57,7 @@
 <script src="app/ui/mapclick.js"></script>
 <script src="app/ui/places.js"></script>
 <script src="app/ui/living.js"></script>
+<script src="app/preview.js"></script>
 <script src="app/ui/build.js"></script>
 <script src="app/ui/home.js"></script>
 <script src="app/ui/chronicle.js"></script>

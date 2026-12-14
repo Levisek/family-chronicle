@@ -49,5 +49,6 @@
   };
   FCApp.error = (el, message) => el.appendChild(h('p', { class: 'error', role: 'alert' }, message));
 
-  g.addEventListener('DOMContentLoaded', render);
+  // the tab of "View the website" shows only the website
+  g.addEventListener('DOMContentLoaded', () => (/^#preview(\/|$)/.test(location.hash) ? FCApp.preview.runTab() : render()));
 })(window);

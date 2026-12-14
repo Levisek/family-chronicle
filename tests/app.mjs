@@ -9,7 +9,8 @@
 // Scenarios: chromium_example, chromium_folder, xss_name, leak_refused, own_basemap,
 // online_only_places, firefox_backup_warning, firefox_saved_family, firefox_suggested_root,
 // new_gedcom_renumbered, new_gedcom_same_answer_twice, chronicle_editor, chronicle_xss_preview,
-// firefox_chronicle, ai_dialog, living_step, places_step, places_saved_family.
+// firefox_chronicle, ai_dialog, living_step, places_step, places_saved_family, chromium_preview,
+// firefox_preview.
 // ONLY=<name>,<name> runs just those.
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
@@ -196,6 +197,52 @@ await scenario('chromium_example', chromium, async (page) => {
   assert(await page.isVisible('#build-ok'), `build: ${await page.textContent('#screen')}`);
   return (await page.textContent('#build-ok')).replace(/^.*(Built in [\d.]+ s)\..*$/, '$1');
 });
+
+// "View the website": the built example opens in a new tab straight from memory; its styles,
+// data (the tree), document images and links work, and Back returns to the previous page.
+async function previewExample(page) {
+  await page.goto(APP);
+  await page.click('text=Try it on the example');
+  await nextTo(page, 6);
+  await page.click('#build');
+  await page.waitForSelector('#preview-web', { timeout: 60000 });
+  // a returning visitor: the first-visit dialog of the tree would cover the cards (the preview
+  // shares the storage of the app)
+  await page.evaluate(() => localStorage.setItem('chronicle.from', 'I1'));
+  const [tab] = await Promise.all([page.context().waitForEvent('page'), page.click('#preview-web')]);
+  const errors = [];
+  tab.on('console', (m) => { if (m.type() === 'error') errors.push(`preview console: ${m.text()}`); });
+  tab.on('pageerror', (e) => errors.push(`preview error: ${e.message}`));
+  const frame = async () => (await tab.waitForSelector('iframe#preview')).contentFrame();
+  let f = await frame();
+  await f.waitForSelector('nav.main');
+  assert(await f.evaluate(() => getComputedStyle(document.body).fontFamily.includes('Garamond')), 'the styles of the website are missing');
+  await f.click('nav.main a[href="tree.html"]');
+  await tab.waitForFunction(() => document.getElementById('preview')?.contentDocument.querySelector('#cards .pcard[data-id="I5"]'), null, { timeout: 30000 });
+  await tab.waitForFunction(() => /Family tree|Tree/i.test(document.title) && !/\.html$/.test(document.title), null, { timeout: 5000 }).catch(async () => { throw new Error(`tab title: ${await tab.title()}`); });
+  f = await frame();
+  await f.click('#cards .pcard[data-id="I5"]');
+  await f.click('#panel-content a[href$="person/I5.html"]');
+  await tab.waitForFunction(() => /Karl/.test(document.getElementById('preview').contentDocument.querySelector('h1')?.textContent || ''), null, { timeout: 30000 });
+  f = await frame();
+  const img = f.locator('img[alt^="Baptism entry"]');
+  await img.scrollIntoViewIfNeeded();
+  await f.waitForFunction(() => { const i = document.querySelector('img[alt^="Baptism entry"]'); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 10000 });
+  await tab.goBack();
+  await tab.waitForFunction(() => document.getElementById('preview')?.contentDocument.querySelector('#cards .pcard'), null, { timeout: 30000 });
+  // a reload keeps the page that was open
+  await tab.reload();
+  await tab.waitForFunction(() => document.getElementById('preview')?.contentDocument.querySelector('#cards .pcard'), null, { timeout: 30000 });
+  // the family home builds the website again and shows it
+  await page.click('#home');
+  const [tab2] = await Promise.all([page.context().waitForEvent('page'), page.click('#home-open')]);
+  tab2.on('pageerror', (e) => errors.push(`preview error: ${e.message}`));
+  await tab2.waitForFunction(() => document.getElementById('preview')?.contentDocument.querySelector('nav.main'), null, { timeout: 60000 });
+  assert(!errors.length, errors.join('\n'));
+}
+
+await scenario('chromium_preview', chromium, previewExample);
+await scenario('firefox_preview', firefox, previewExample);
 
 await scenario('chromium_folder', chromium, async (page) => {
   await page.addInitScript(FAKE_PICKER, 'family-folder');

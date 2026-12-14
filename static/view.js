@@ -25,6 +25,8 @@
     const u = new URL(location.href);
     u.searchParams.delete('from');
     u.hash = '';
+    // in the app's preview the page is not a file of its own: the app shows it again
+    if (g.FCPreviewReload) return g.FCPreviewReload(u.search, u.hash);
     location.assign(u.toString());
   }
 

@@ -67,6 +67,7 @@ mělo uniknout datum narození živého člověka, nezapíše se nic.
 
 Z úvodní obrazovky uložené rodiny můžete:
 
+- **Prohlédnout web** v nové záložce rovnou z aplikace, bez hledání `index.html` ve složce.
 - **Načíst nový GEDCOM** po dalším bádání. Aplikace spáruje lidi z nového souboru se starým,
   zeptá se na nejasné případy a ukáže, co se změnilo; vaše nastavení a kroniky se přenesou do
   nového souboru.
