@@ -27,7 +27,9 @@
     for (const [k, v] of w.pending()) files.set(k, v);
     const t0 = performance.now();
     try {
-      const result = await E().build.build({ files, configPath: 'site.json', assets: FCApp.data.assets(), today: new Date(), images: FCApp.images.adapter });
+      // when the folder or the browser storage is written after the build, the saving gets the last part of the bar
+      const saving = s.project.mode === 'folder' || s.project.mode === 'browser';
+      const result = await E().build.build({ files, configPath: 'site.json', assets: FCApp.data.assets(), today: new Date(), images: FCApp.images.adapter, progress: FCApp.progress.tracker(0, saving ? 0.85 : 1) });
       const ms = performance.now() - t0;
       s.build = result.ok ? { phase: 'ok', result, ms } : { phase: 'failed', findings: result.findings, ms };
     } catch (e) {
@@ -47,13 +49,14 @@
     // also the basemap: it may have been made by hand
     const changed = [...pend.keys()].filter((k) => project.files.has(k) && !same(project.files.get(k), pend.get(k)));
     const backups = E().output.backup(project.files, changed, E().output.stamp(new Date()));
+    const writes = [...backups, ...pend, ...(project.mode === 'folder' ? plan.writes : [])];
+    const progress = FCApp.progress.tracker(0.85, 0.15);
     try {
-      for (const [k, v] of backups) await project.write(k, v);
-      for (const [k, v] of pend) await project.write(k, v);
-      if (project.mode === 'folder') {
-        for (const [k, v] of plan.writes) await project.write(k, v);
-        for (const k of plan.deletes) await project.remove(k);
+      for (let i = 0; i < writes.length; i++) {
+        if (i % 20 === 0) await progress({ stage: 'save', done: i, total: writes.length, fraction: i / writes.length });
+        await project.write(writes[i][0], writes[i][1]);
       }
+      if (project.mode === 'folder') for (const k of plan.deletes) await project.remove(k);
       s.ged = null;
       s.remapped = null;
       s.build = { ...s.build, phase: 'saved' };
@@ -180,7 +183,7 @@
         el.appendChild(h('label', {}, t('build_family_name'), h('input', { type: 'text', id: 'family-name', value: s.familyName, oninput: (e) => { s.familyName = e.target.value; } })));
       }
       el.appendChild(h('p', {}, h('button', { type: 'button', class: 'primary-button', id: 'build', disabled: b.phase === 'running', onclick: () => run(w) }, t('build_start'))));
-      if (b.phase === 'running') el.appendChild(h('p', { class: 'progress', role: 'status' }, t('build_running')));
+      if (b.phase === 'running') el.appendChild(FCApp.progress.bar());
       if (b.phase === 'error') FCApp.error(el, t('build_error', { error: b.message }));
       if (b.phase === 'failed') {
         FCApp.error(el, t('build_failed'));

@@ -201,6 +201,9 @@ h2 { font-size: 1.35rem; font-weight: 500; margin: 1.6rem 0 .5rem; }
 .finding code { white-space: pre-wrap; word-break: break-word; }
 .finding textarea { width: 100%; min-height: 3rem; border: 1px solid var(--line); }
 .progress { font-style: italic; }
+.build-progress { max-width: 30rem; margin: 1rem auto; }
+.build-progress progress { display: block; width: 100%; height: .8rem; accent-color: var(--accent); }
+.build-progress span { display: block; margin-top: .3rem; text-align: center; font-style: italic; color: var(--text-muted); }
 label input[type="text"], label input[type="url"] { display: block; width: 100%; max-width: 30rem; margin: .3rem auto; border: 1px solid var(--line); background: var(--paper-light); padding: .35rem .6rem; }
 
 .home-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; margin: 1.5rem 0; }

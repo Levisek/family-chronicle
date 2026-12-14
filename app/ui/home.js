@@ -18,12 +18,16 @@
     info.textContent = p.mode === 'folder' ? t('home_open_where', { folder: p.name, site: cfg.site_dir || 'family' }) : '';
     const tab = FCApp.preview.open();
     if (!tab) { info.textContent = t('preview_blocked'); return; }
+    const bar = FCApp.progress.bar();
+    info.after(bar);
     try {
-      const result = await E().build.build({ files: p.files, configPath: 'site.json', assets: FCApp.data.assets(), today: new Date(), images: FCApp.images.adapter });
+      const result = await E().build.build({ files: p.files, configPath: 'site.json', assets: FCApp.data.assets(), today: new Date(), images: FCApp.images.adapter, progress: FCApp.progress.tracker() });
       if (result.ok) tab.show(result.files, FCApp.preview.startPage(result.files, cfg.site_dir || 'family'));
       else tab.fail(t('preview_failed'));
     } catch (e) {
       tab.fail(t('build_error', { error: e.message }));
+    } finally {
+      bar.remove();
     }
   }
 

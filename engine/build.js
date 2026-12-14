@@ -451,7 +451,18 @@
   }
 
   // --- main function -----------------------------------------------------------------------------------
-  async function build({ files, configPath, assets, today, images, now }) {
+  // `progress` (optional, for the app's progress bar) gets {stage, done, total, fraction} and is
+  // awaited, so the page can repaint; stages in order: read, documents, pages, check, done
+  async function build({ files, configPath, assets, today, images, now, progress }) {
+    // weights of the steps, roughly by their time in the browser (a document is an image to encode)
+    const DOC_UNITS = 8, CHAPTER_UNITS = 10, READ_PART = 0.05;
+    let unitsDone = 0, unitsTotal = 1;
+    const report = async (stage, done, total, units = 0) => {
+      unitsDone += units;
+      const fraction = stage === 'read' ? 0 : stage === 'done' ? 1 : Math.min(1, READ_PART + (1 - READ_PART) * unitsDone / unitsTotal);
+      if (progress) await progress({ stage, done, total, fraction });
+    };
+    await report('read', 0, 1);
     const locales = assets.locales;
     if (!files.has(configPath)) throw new BuildError(`cannot read the config ${configPath}: file not found`);
     const cfg = config.parse(text.fromUtf8(files.get(configPath)), locales);
@@ -538,14 +549,25 @@
     const [published, withheld] = documents.decide(allDocuments, scope, projectFiles,
       has(cfg, 'documents_cutoff_year') ? cfg.documents_cutoff_year : documents.DEFAULT_CUTOFF_YEAR);
 
+    const pageCount = [...scope.people].filter((x) => !scope.living.has(x)).length;
+    const pagesTotal = languages.length * pageCount;
+    const pageUnits = languages.length * (chronicleFiles.size * CHAPTER_UNITS + 4) + pagesTotal;
+    unitsTotal = published.length * DOC_UNITS + pageUnits + Math.ceil(pageUnits / 4);
+
     const writer = new Writer();
     const exports = {};
+    let docsDone = 0;
     for (const d of published) {
+      await report('documents', docsDone, published.length);
+      docsDone += 1;
       let ex;
       try { ex = await documents.exportDocument(d, projectFiles, images); } catch (error) { throw new BuildError(error.message); }
       for (const [k, v] of ex.files) writer.bytes(k, v);
       exports[d.id] = { crop: ex.crop, sheet: ex.sheet, width: ex.width, height: ex.height };
+      unitsDone += DOC_UNITS;
     }
+    if (published.length) await report('documents', published.length, published.length);
+    await report('pages', 0, pagesTotal);
     const docs = new Map(published.map((d) => [d.id, d]));
     const allowed = new Set(Object.values(exports).flatMap((ex) => [ex.crop, ex.sheet]).filter(Boolean).map((x) => x.replace(/^documents\//, '')));
 
@@ -628,7 +650,9 @@
         ch.html = cleanHtml(ch.html, strings[lang].table);
         put(chapters[lang], slug, ch);
       }
+      await report('pages', 0, pagesTotal, chronicleFiles.size * CHAPTER_UNITS);
     }
+    let pagesDone = 0;
 
     for (const lang of languages) {
       const t = strings[lang];
@@ -683,8 +707,13 @@
         if (person.living) continue;
         const body = personPage(pid, person, people, chapters[lang], docs, exports, lang, t, '../'.repeat(lang === defaultLanguage ? 1 : 2), projectFiles, states);
         pages.page(lang, `person/${pid}.html`, person.name, body, { bodyClass: 'person', scripts: [], data: { person: pid } });
+        pagesDone += 1;
+        if (pagesDone % 25 === 0) await report('pages', pagesDone, pagesTotal, 25);
       }
+      unitsDone += 4;
     }
+    await report('pages', pagesTotal, pagesTotal, pagesDone % 25);
+    await report('check', 0, 1);
 
     // sitemap
     const baseUrl = cfg.base_url.replace(/\/+$/, '') + '/';
@@ -704,6 +733,7 @@
     const manifest = { files: manifestFiles, check: findings.length ? 'failed' : 'ok', created: isoNow(now) };
     out.set('approval.md', text.utf8(approval));
     out.set('manifest.json', text.utf8(JSON.stringify(manifest, null, 2)));
+    await report('done', 1, 1);
     return { ok: !findings.length, files: out, findings, warnings, approval, manifest, fillIns };
   }
 

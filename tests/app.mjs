@@ -204,8 +204,21 @@ async function previewExample(page) {
   await page.goto(APP);
   await page.click('text=Try it on the example');
   await nextTo(page, 6);
+  // the progress bar: watched from inside the page, it must show and move while the build runs
+  await page.evaluate(() => {
+    const seen = (window.__progress = []);
+    new MutationObserver(() => {
+      const bar = document.getElementById('build-progress');
+      if (bar) seen.push([bar.value, document.getElementById('build-progress-label')?.textContent || '']);
+    }).observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
+  });
   await page.click('#build');
   await page.waitForSelector('#preview-web', { timeout: 60000 });
+  const seen = await page.evaluate(() => window.__progress);
+  assert(seen.length > 2, `the progress bar did not show or move: ${JSON.stringify(seen)}`);
+  assert(seen.some(([, l]) => /documents/i.test(l)) && seen.some(([, l]) => /pages/i.test(l)), `progress labels: ${JSON.stringify(seen.map(([, l]) => l))}`);
+  assert(new Set(seen.map(([v]) => v)).size > 2, `the bar stood still: ${JSON.stringify(seen)}`);
+  assert(!(await page.$('#build-progress')), 'the progress bar stays after the build');
   // a returning visitor: the first-visit dialog of the tree would cover the cards (the preview
   // shares the storage of the app)
   await page.evaluate(() => localStorage.setItem('chronicle.from', 'I1'));

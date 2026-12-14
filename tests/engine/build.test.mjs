@@ -747,3 +747,30 @@ test('build_counts_fill_ins', async () => {
   assert.deepEqual(r.fillIns, [{ file: 'chronicles/huber.md', count: 2 }]);
   for (const [k, v] of r.files) if (k.endsWith('.html')) assert.ok(!new TextDecoder().decode(v).includes('[Fill in'), k);
 });
+
+// the app shows a progress bar: build reports how far it is, waits for the callback, and ends at 1
+test('progress_is_reported_in_order_and_ends_at_one', async () => {
+  const files = folderMap(join(REPO, 'example'));
+  const seen = [];
+  let waited = 0;
+  const progress = (p) => { seen.push(p); return new Promise((r) => setTimeout(() => { waited += 1; r(); })); };
+  const result = await B.build({ files, configPath: 'site.json', assets: ASSETS, today: TODAY, images: fakeImages(), progress });
+  assert.ok(result.ok);
+  assert.ok(seen.length > 3, `few reports: ${seen.length}`);
+  assert.equal(waited, seen.length, 'build must wait for each report');
+  for (let i = 1; i < seen.length; i++) assert.ok(seen[i].fraction >= seen[i - 1].fraction, `fraction went back at ${i}`);
+  assert.equal(seen[0].fraction, 0);
+  assert.equal(seen.at(-1).fraction, 1);
+  const stages = [...new Set(seen.map((p) => p.stage))];
+  assert.deepEqual(stages, ['read', 'documents', 'pages', 'check', 'done']);
+  const docs = seen.filter((p) => p.stage === 'documents');
+  assert.ok(docs.every((p) => p.total > 0 && p.done <= p.total));
+  const pages = seen.filter((p) => p.stage === 'pages');
+  assert.equal(pages.at(-1).done, pages.at(-1).total);
+});
+
+test('build_without_progress_still_works', async () => {
+  const files = folderMap(join(REPO, 'example'));
+  const result = await B.build({ files, configPath: 'site.json', assets: ASSETS, today: TODAY, images: fakeImages() });
+  assert.ok(result.ok);
+});
