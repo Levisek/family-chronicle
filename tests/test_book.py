@@ -125,6 +125,45 @@ class BookHtmlTest(BuildMixin, unittest.TestCase):
         self.assertIn("EBGaramond.ttf", self.build())
 
 
+class PageSizeTest(BuildMixin, unittest.TestCase):
+    def test_a4_is_the_default(self):
+        h = self.build()
+        self.assertIn("@page { size: A4;", h)
+        self.assertIn(".title-page { height: 245mm;", h)
+        self.assertIn(h[:h.index("</style>")], self.build(dict(example_book(), page_size="A4")))
+
+    def test_letter_has_a_shorter_title_page(self):
+        h = self.build(dict(example_book(), page_size="Letter"))
+        self.assertIn("@page { size: Letter;", h)
+        self.assertIn(".title-page { height: 227mm;", h)
+
+    def test_no_placeholder_is_left(self):
+        for size in book.PAGE_SIZES:
+            h = self.build(dict(example_book(), page_size=size))
+            self.assertNotIn("PAGE_SIZE", h)
+            self.assertNotIn("TITLE_HEIGHT", h)
+
+    def test_unknown_size_is_an_error(self):
+        for bad in ("letter", "A5", "", None, 4, ["A4"]):
+            with self.assertRaisesRegex(ValueError, "page_size must be one of A4, Letter"):
+                self.build(dict(example_book(), page_size=bad))
+
+    def test_title_page_fits_on_one_sheet(self):
+        """In a real browser: the contents come right after the title page."""
+        import pymupdf
+        try:
+            chrome = book.find_chrome()
+        except book.ChromeNotFound:
+            self.skipTest("no Chromium")
+        for size, sheet in (("A4", (595, 842)), ("Letter", (612, 792))):
+            h = self.build(dict(example_book(), page_size=size))
+            pdf = Path(self.tmp.name) / "book.pdf"
+            book.make_pdf(h, pdf, chrome, Path(self.tmp.name))
+            with pymupdf.open(pdf) as doc:
+                self.assertEqual((round(doc[0].rect.width), round(doc[0].rect.height)), sheet)
+                self.assertIn("Contents", doc[1].get_text())
+
+
 class SafeImagesTest(BuildMixin, unittest.TestCase):
     """In the default mode only published documents may be typeset."""
 

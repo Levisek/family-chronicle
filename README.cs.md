@@ -366,8 +366,8 @@ automaticky. Pokud se Chromium nemůže spustit kvůli chybějícím user namesp
 něj.
 
 Klíče `book.json`: `site` (cesta k `site.json`), `title`, `subtitle`, `tagline`, `colophon`,
-`output`, `language`, `include_hidden` (JSON `true` nebo `false`; jakákoli jiná hodnota je
-chyba) a `images[]` (`chronicle`, `after_text` = úryvek odstavce, za nímž obrázek následuje,
+`output`, `language`, `page_size` (`"A4"`, výchozí, nebo `"Letter"`), `include_hidden` (JSON
+`true` nebo `false`; jakákoli jiná hodnota je chyba) a `images[]` (`chronicle`, `after_text` = úryvek odstavce, za nímž obrázek následuje,
 `source`, volitelně `crop` jako `[x0, y0, x1, y1]` v pixelech, `caption`).
 
 `include_hidden` je ve výchozím stavu **false**: pasáže s `web:hide` se odstraní, náhrady

@@ -20,7 +20,8 @@ error naming the image; and the generated HTML goes through `privacy.check_outpu
 `check_exceptions` of site.json) before it is printed, a finding exits with 1.
 
 book.json keys: site (path to site.json), title, subtitle, tagline, colophon
-(optional), output, language, include_hidden (a JSON boolean, default false; anything else is an
+(optional), output, language, page_size ("A4", the default, or "Letter"; anything else is an error),
+include_hidden (a JSON boolean, default false; anything else is an
 error), images[{chronicle, after_text, source, crop, caption}]. Relative paths in book.json resolve against its folder; image
 sources and chronicles resolve against the folder of site.json. `chronicle` is
 the value from site.json, `caption` and `after_text` may be a string or a
@@ -66,10 +67,14 @@ CHROME_NAMES = ("chromium", "chromium-browser", "google-chrome", "google-chrome-
 CHROME_APPS = ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
                "/Applications/Chromium.app/Contents/MacOS/Chromium")
 
+# page size -> height of the title page: the sheet less the 22 + 24 mm margins of @page and a few
+# millimetres of slack; a taller block would spill over and leave a blank page after it
+PAGE_SIZES = {"A4": "245mm", "Letter": "227mm"}
+
 CSS = """
 @font-face { font-family: Garamond; src: url('FONTS/EBGaramond.ttf'); font-style: normal; font-weight: 400 800; }
 @font-face { font-family: Garamond; src: url('FONTS/EBGaramond-Italic.ttf'); font-style: italic; font-weight: 400 800; }
-@page { size: A4; margin: 22mm 24mm 24mm 24mm;
+@page { size: PAGE_SIZE; margin: 22mm 24mm 24mm 24mm;
   @bottom-center { content: counter(page); font-family: Garamond; font-size: 10pt; color: #8a7a62; } }
 @page :first { @bottom-center { content: none; } }
 html { font-family: Garamond, serif; font-size: 12.2pt; line-height: 1.45; color: #2b2520;
@@ -106,7 +111,7 @@ sup { line-height: 0; font-size: .7em; } sup a { color: #8a5a2e; text-decoration
 .footnote hr { border: none; border-top: .5px solid #b39a73; width: 30%; margin: 0 0 .6em; }
 .footnote ol { padding-left: 1.4em; } .footnote p { text-align: left; margin: 0; }
 .footnote-backref { display: none; }
-.title-page { height: 245mm; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+.title-page { height: TITLE_HEIGHT; display: flex; flex-direction: column; justify-content: center; text-align: center; }
 .title-page .big { font-size: 40pt; font-weight: 500; color: #5a2e1c; letter-spacing: .03em; }
 .title-page .subtitle { font-size: 15pt; font-style: italic; color: #6b5d4d; margin-top: .4em; }
 .title-page .tagline { margin-top: 2.2em; font-size: 12pt; letter-spacing: .18em; text-transform: uppercase; color: #8a7a62; }
@@ -239,6 +244,9 @@ def build_html(cfg, book: dict, work_dir: Path, fonts_dir: Path = FONTS, today: 
     include_hidden = book.get("include_hidden", False)
     if not isinstance(include_hidden, bool):
         raise ValueError(f"include_hidden must be true or false (a JSON boolean), not {include_hidden!r}")
+    page_size = book.get("page_size", "A4")
+    if not isinstance(page_size, str) or page_size not in PAGE_SIZES:
+        raise ValueError(f"page_size must be one of {', '.join(PAGE_SIZES)}, not {page_size!r}")
     sensitive: list = []
     ext = None
     if not include_hidden:   # the same dates the website redacts, and the website's document whitelist
@@ -270,6 +278,7 @@ def build_html(cfg, book: dict, work_dir: Path, fonts_dir: Path = FONTS, today: 
         title += f'<div class="colophon">{html.escape(book["colophon"])}</div>'
     title += "</div>"
     css = CSS.replace("FONTS/", Path(fonts_dir).resolve().as_uri() + "/").replace("SOURCES", labels["sources"])
+    css = css.replace("PAGE_SIZE", page_size).replace("TITLE_HEIGHT", PAGE_SIZES[page_size])
     return (f'<!doctype html><html lang="{html.escape(lang)}"><head><meta charset="utf-8">'
             f'<title>{html.escape(book.get("title", ""))}</title><style>{css}</style></head><body>'
             f'{title}<div class="contents"><h2>{labels["contents"]}</h2><ol>{"".join(toc)}</ol></div>'
