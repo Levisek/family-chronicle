@@ -1,3 +1,5 @@
+**English** · [Čeština](README.cs.md)
+
 # family-chronicle
 
 Turn a GEDCOM file and a few Markdown chronicles into a static family website: an interactive
