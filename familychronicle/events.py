@@ -6,10 +6,11 @@ description, documents, certainty`. `place` is a canonical town from places.json
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from familychronicle.dates import CS_NOM, EN_FULL, EN_SHORT
-from familychronicle.gedcom import GDate, Tree
+from familychronicle.gedcom import GDate, Tree, parse_date
 from familychronicle.places import Places
 from familychronicle.scope import Scope
 
@@ -23,22 +24,43 @@ _WORD = {   # type -> (Czech, English) word in the description
     "burial": ("pohřeb", "burial"), "marriage": ("sňatek", "marriage"),
 }
 _ABOUT = {"cs": "kolem", "en": "about"}
+# GEDCOM date qualifier -> (Czech, English); ranges get a second word before the second date
+_QUALIFIER = {"BEF": ("před", "before"), "AFT": ("po", "after"), "BET": ("mezi", "between"),
+              "FROM": ("od", "from"), "TO": ("do", "to")}
+_SECOND = {"BET": ("AND", "a", "and"), "FROM": ("TO", "do", "to")}
 
 
 def format_date(d: GDate | None, lang: str = "en") -> str:
-    """Display text of a date: "5 Mar 1890" (en), "5. 3. 1890" (cs), "about 1890"."""
+    """Display text of a date: "5 Mar 1890" (en), "5. 3. 1890" (cs), "about 1890",
+    "before 1880", "between 1680 and 1690"."""
     if d is None:
         return ""
     if d.year is None:
         return d.text
     cs = lang == "cs"
+    t = _plain(d, cs)
+    if not d.approximate:
+        return t
+    words = d.text.upper().split()
+    q = words[0] if words else ""
+    if q not in _QUALIFIER:     # ABT, EST, CAL
+        return f"{_ABOUT[lang if cs else 'en']} {t}"
+    t = f"{_QUALIFIER[q][0 if cs else 1]} {t}"
+    if q in _SECOND:            # BET x AND y, FROM x TO y: the second date
+        key, word_cs, word_en = _SECOND[q]
+        parts = re.split(rf"\s{key}\s", d.text, maxsplit=1, flags=re.IGNORECASE)
+        second = parse_date(parts[1]) if len(parts) == 2 else None
+        if second and second.year is not None:
+            t += f" {word_cs if cs else word_en} {_plain(second, cs)}"
+    return t
+
+
+def _plain(d: GDate, cs: bool) -> str:
     if d.day and d.month:
-        t = f"{d.day}. {d.month}. {d.year}" if cs else f"{d.day} {EN_SHORT[d.month - 1]} {d.year}"
-    elif d.month:
-        t = f"{(CS_NOM if cs else EN_FULL)[d.month - 1]} {d.year}"
-    else:
-        t = str(d.year)
-    return f"{_ABOUT[lang if cs else 'en']} {t}" if d.approximate else t
+        return f"{d.day}. {d.month}. {d.year}" if cs else f"{d.day} {EN_SHORT[d.month - 1]} {d.year}"
+    if d.month:
+        return f"{(CS_NOM if cs else EN_FULL)[d.month - 1]} {d.year}"
+    return str(d.year)
 
 
 def _name(tree: Tree, pid: str) -> str:

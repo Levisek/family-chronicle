@@ -117,6 +117,24 @@ class TestEvents(Base):
         self.assertEqual(format_date(GDate(None, None, None, False, "before Easter"), "en"), "before Easter")
         self.assertEqual(format_date(None), "")
 
+    def test_format_date_qualifiers(self):
+        # issue #2: a bound or a range is not "about"
+        from familychronicle.gedcom import parse_date
+        cases = [("BEF 1880", "before 1880", "před 1880"),
+                 ("AFT 1930", "after 1930", "po 1930"),
+                 ("BET 1680 AND 1690", "between 1680 and 1690", "mezi 1680 a 1690"),
+                 ("FROM 1900 TO 1910", "from 1900 to 1910", "od 1900 do 1910"),
+                 ("FROM 1900", "from 1900", "od 1900"),
+                 ("TO 1910", "to 1910", "do 1910"),
+                 ("BEF 5 MAR 1890", "before 5 Mar 1890", "před 5. 3. 1890"),
+                 ("ABT 1890", "about 1890", "kolem 1890"),
+                 ("EST 1890", "about 1890", "kolem 1890"),
+                 ("CAL 1890", "about 1890", "kolem 1890")]
+        for text, en, cs in cases:
+            with self.subTest(text):
+                self.assertEqual(format_date(parse_date(text), "en"), en)
+                self.assertEqual(format_date(parse_date(text), "cs"), cs)
+
     def test_manual(self):
         f = Path(tempfile.mkdtemp()) / "e.json"
         base = {"id": "x", "type": "war", "year": 1942, "date": "1942", "place": "Oldtown, Serbia",

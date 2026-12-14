@@ -1182,7 +1182,7 @@
  "I36": {
   "ahnentafel": 19,
   "birth": {
-   "date": "kolem 1880",
+   "date": "před 1880",
    "place": null
   },
   "branch": "huber",
@@ -1264,7 +1264,7 @@
  "I38": {
   "ahnentafel": 21,
   "birth": {
-   "date": "kolem 1880",
+   "date": "před 1880",
    "place": "Prague"
   },
   "branch": "cerny",
@@ -1649,7 +1649,7 @@
   },
   "branch": "kowalski",
   "death": {
-   "date": "kolem 1930",
+   "date": "po 1930",
    "place": "Budapest"
   },
   "documents": [],

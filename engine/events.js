@@ -6,6 +6,7 @@
 
   const req = typeof require !== 'undefined';
   const dates = req ? require('./dates.js') : g.FCEngine.dates;
+  const gedcom = req ? require('./gedcom.js') : g.FCEngine.gedcom;
 
   const TYPES = new Set(['birth', 'marriage', 'death', 'burial', 'move', 'war', 'transport', 'other']);
   const CERTAINTIES = new Set(['document', 'tree', 'chronicle', 'uncertain']);
@@ -13,18 +14,35 @@
   const TYPE = { BIRT: 'birth', DEAT: 'death', BURI: 'burial', MARR: 'marriage' };
   const WORD = { birth: ['narození', 'birth'], death: ['úmrtí', 'death'], burial: ['pohřeb', 'burial'], marriage: ['sňatek', 'marriage'] };
   const ABOUT = { cs: 'kolem', en: 'about' };
+  // GEDCOM date qualifier -> [Czech, English]; ranges get a second word before the second date
+  const QUALIFIER = { BEF: ['před', 'before'], AFT: ['po', 'after'], BET: ['mezi', 'between'], FROM: ['od', 'from'], TO: ['do', 'to'] };
+  const SECOND = { BET: ['AND', 'a', 'and'], FROM: ['TO', 'do', 'to'] };
   const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
-  // Display text of a date: "5 Mar 1890" (en), "5. 3. 1890" (cs), "about 1890".
+  function plain(d, cs) {
+    if (d.day && d.month) return cs ? `${d.day}. ${d.month}. ${d.year}` : `${d.day} ${dates.EN_SHORT[d.month - 1]} ${d.year}`;
+    if (d.month) return `${(cs ? dates.CS_NOM : dates.EN_FULL)[d.month - 1]} ${d.year}`;
+    return String(d.year);
+  }
+
+  // Display text of a date: "5 Mar 1890" (en), "5. 3. 1890" (cs), "about 1890", "before 1880",
+  // "between 1680 and 1690".
   function formatDate(d, lang = 'en') {
     if (d === null || d === undefined) return '';
     if (d.year === null || d.year === undefined) return d.text;
     const cs = lang === 'cs';
-    let t;
-    if (d.day && d.month) t = cs ? `${d.day}. ${d.month}. ${d.year}` : `${d.day} ${dates.EN_SHORT[d.month - 1]} ${d.year}`;
-    else if (d.month) t = `${(cs ? dates.CS_NOM : dates.EN_FULL)[d.month - 1]} ${d.year}`;
-    else t = String(d.year);
-    return d.approximate ? `${ABOUT[cs ? lang : 'en']} ${t}` : t;
+    let t = plain(d, cs);
+    if (!d.approximate) return t;
+    const q = (d.text || '').toUpperCase().split(/\s+/).filter(Boolean)[0] || '';
+    if (!(q in QUALIFIER)) return `${ABOUT[cs ? lang : 'en']} ${t}`;   // ABT, EST, CAL
+    t = `${QUALIFIER[q][cs ? 0 : 1]} ${t}`;
+    if (q in SECOND) {          // BET x AND y, FROM x TO y: the second date
+      const [key, wordCs, wordEn] = SECOND[q];
+      const parts = d.text.split(new RegExp(`\\s${key}\\s`, 'i'));
+      const second = parts.length >= 2 ? gedcom.parseDate(parts.slice(1).join(` ${key} `)) : null;
+      if (second && second.year !== null && second.year !== undefined) t += ` ${cs ? wordCs : wordEn} ${plain(second, cs)}`;
+    }
+    return t;
   }
 
   const name = (tree, pid) => { const p = tree.people.get(pid); return `${p.given} ${p.surname}`.trim(); };

@@ -114,6 +114,24 @@ test('shape_and_date', () => {
   assert.ok('cs' in e.description && 'en' in e.description);
 });
 
+test('format_date_qualifiers', () => {
+  // issue #2: a bound or a range is not "about"
+  const cases = [['BEF 1880', 'before 1880', 'před 1880'],
+    ['AFT 1930', 'after 1930', 'po 1930'],
+    ['BET 1680 AND 1690', 'between 1680 and 1690', 'mezi 1680 a 1690'],
+    ['FROM 1900 TO 1910', 'from 1900 to 1910', 'od 1900 do 1910'],
+    ['FROM 1900', 'from 1900', 'od 1900'],
+    ['TO 1910', 'to 1910', 'do 1910'],
+    ['BEF 5 MAR 1890', 'before 5 Mar 1890', 'před 5. 3. 1890'],
+    ['ABT 1890', 'about 1890', 'kolem 1890'],
+    ['EST 1890', 'about 1890', 'kolem 1890'],
+    ['CAL 1890', 'about 1890', 'kolem 1890']];
+  for (const [text, en, cs] of cases) {
+    assert.equal(E.formatDate(G.parseDate(text), 'en'), en, text);
+    assert.equal(E.formatDate(G.parseDate(text), 'cs'), cs, text);
+  }
+});
+
 test('marriage', () => {
   const { events } = base();
   assert.ok(events.some((e) => e.id === 'marriage-F2'));

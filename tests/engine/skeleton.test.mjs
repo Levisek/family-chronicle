@@ -145,7 +145,7 @@ test('refresh_keeps_sentence_written_into_marked_block', () => {
   const ged = GED.replace(/(0 @I36@ INDI[\s\S]*?\n1 BIRT\n2 DATE [^\n]*1880)/, '$1\n2 PLAC Steyr');
   const out = blockOf(K.refresh(before.replace(kat, written), draft(ged), pattern, 'New from the data'), 'I36');
   assert.match(out, /They kept an inn by the river\./);
-  assert.match(out, /born about 1880 in Steyr\./);
+  assert.match(out, /born before 1880 in Steyr\./);
   assert.match(out, /died \[Fill in: date of death\]/);
   // an untouched marked block still takes the whole new draft (a new fact too)
   const ged2 = ged.replace(/(0 @I36@ INDI\n)/, '$11 OCCU Seamstress\n');
