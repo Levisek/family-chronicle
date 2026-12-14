@@ -2,6 +2,8 @@
 
 The text is the same Markdown as on the website (one chapter per branch that has
 a `chronicle` in site.json, in config order; branches without one get no chapter).
+The contents page lists the title of each chapter, its subtitle (`strings.<lang>.chapters.<slug>.subtitle`
+of site.json) and the page it starts on; the browser prints twice, first to learn the pages.
 Footnotes go to the end of each chapter as "Sources". Images from documents are
 inserted after the paragraph that contains a given snippet (`images` in book.json).
 
@@ -27,7 +29,7 @@ the value from site.json, `caption` and `after_text` may be a string or a
 {language: text} object.
 
 Usage: python -I book.py --config example/book.json [--out FILE] [--chrome PATH] [--no-sandbox]
-Needs: markdown, Pillow, PyMuPDF (PDF sources only) and a headless Chromium."""
+Needs: markdown, Pillow, PyMuPDF (PDF sources and the page numbers of the contents) and a headless Chromium."""
 from __future__ import annotations
 
 import argparse
@@ -48,7 +50,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # `python -I` adds no path
 
 from familychronicle import config as config_module
-from familychronicle.chronicles import _TEXT, _source_file
+from familychronicle.chronicles import _TEXT, _source_file, chapter_slug
 from familychronicle import documents
 from familychronicle.documents import load_image
 from familychronicle.gedcom import load as load_tree
@@ -112,9 +114,12 @@ sup { line-height: 0; font-size: .7em; } sup a { color: #8a5a2e; text-decoration
 .title-page .tagline { margin-top: 2.2em; font-size: 12pt; letter-spacing: .18em; text-transform: uppercase; color: #8a7a62; }
 .title-page .colophon { margin-top: 4em; font-size: 11pt; color: #8a7a62; }
 .contents { break-before: page; } .contents h2 { text-align: center; margin-top: 30mm; }
-.contents ol { list-style: none; padding: 0; width: 70%; margin: 2em auto; font-size: 13pt; }
-.contents li { display: flex; margin: .5em 0; }
-.contents li span.dots { flex: 1; border-bottom: 1px dotted #b39a73; margin: 0 .4em .3em; }
+.contents ol { list-style: none; padding: 0; width: 85%; margin: 2em auto; font-size: 13pt; }
+.contents li { margin: .8em 0; break-inside: avoid; }
+.contents .line { display: flex; align-items: baseline; }
+.contents .line .dots { flex: 1; min-width: 1.5em; border-bottom: 1px dotted #b39a73; margin: 0 .4em; }
+.contents .line .num { min-width: 1.6em; text-align: right; font-variant-numeric: lining-nums tabular-nums; }
+.contents .sub { font-size: 10.5pt; font-style: italic; color: #6b5d4d; margin-right: 3em; }
 """
 
 
@@ -166,6 +171,17 @@ def _pick(value, lang: str) -> str:
 def _label(branch: dict, lang: str) -> str:
     name = branch.get("name") or branch["key"]
     return _pick(name, lang) if isinstance(name, dict) else name
+
+
+def _contents_item(n: int, body: str, label: str, subtitle: str) -> str:
+    """One line of the contents: the heading of the chapter (its branch when it has none), the
+    subtitle and an empty slot for the page number. The slot has a fixed width, so filling it
+    cannot move anything."""
+    m = re.search(r"<h1[^>]*>(.*?)</h1>", body, re.S)
+    title = re.sub(r"<sup.*?</sup>|<[^>]+>", "", m.group(1)).strip() if m else ""
+    sub = f'<div class="sub">{html.escape(subtitle)}</div>' if subtitle else ""
+    return (f'<li><div class="line"><a href="#c{n}" style="color:inherit;text-decoration:none">{title or label}</a>'
+            f'<span class="dots"></span><span class="num" data-chapter="{n}"></span></div>{sub}</li>')
 
 
 def _chapter_text(md: Path, images: list, lang: str, work_dir: Path, base_dir: Path, n: int, start: int, include_hidden: bool = False,
@@ -248,6 +264,7 @@ def build_html(cfg, book: dict, work_dir: Path, fonts_dir: Path = FONTS, today: 
         _check_images(cfg, scope, images)
 
     chapters, toc = [], []
+    chapter_strings = ((cfg.get("strings") or {}).get(lang) or {}).get("chapters") or {}
     for n, b in enumerate(branches):
         md_file, _ = _source_file((cfg.base_dir / b["chronicle"]).resolve(), lang, default)
         mine = [i for i in images if i["chronicle"] == b["chronicle"]]
@@ -258,8 +275,8 @@ def build_html(cfg, book: dict, work_dir: Path, fonts_dir: Path = FONTS, today: 
         body = re.sub(r"(</h1>)", r'\1<div class="ornament">❦</div>', body, count=1)
         label = html.escape(_label(b, lang))
         chapters.append(f'<section class="chapter" id="c{n}"><div class="label">{label}</div>{body}</section>')
-        toc.append(f'<li><a href="#c{n}" style="color:inherit;text-decoration:none">{label}</a>'
-                   f'<span class="dots"></span></li>')
+        subtitle = (chapter_strings.get(chapter_slug(b["chronicle"])) or {}).get("subtitle") or ""
+        toc.append(_contents_item(n, body, label, subtitle))
 
     title = ('<div class="title-page">'
              f'<div class="big">{html.escape(book.get("title", ""))}</div>'
@@ -287,7 +304,34 @@ def chrome_command(chrome: str, output: Path, page: Path, geteuid=getattr(os, "g
     return args
 
 
+def chapter_pages(pdf: Path) -> dict[int, int]:
+    """{chapter: page it starts on}, from the named destinations (`c0`, `c1`, ...) that the browser
+    writes for the links of the contents. Empty without PyMuPDF."""
+    try:
+        import pymupdf
+    except ImportError:
+        return {}
+    with pymupdf.open(pdf) as doc:
+        return {int(name[1:]): dest["page"] + 1 for name, dest in doc.resolve_names().items()
+                if re.fullmatch(r"c\d+", name) and dest.get("page", -1) >= 0}
+
+
+def fill_page_numbers(html_text: str, pages: dict[int, int]) -> str:
+    """The page numbers put into the empty slots of the contents."""
+    return re.sub(r'(<span class="num" data-chapter="(\d+)">)(</span>)',
+                  lambda m: f"{m.group(1)}{pages.get(int(m.group(2)), '')}{m.group(3)}", html_text)
+
+
 def make_pdf(html_text: str, output: Path, chrome: str, work_dir: Path, no_sandbox: bool = False) -> None:
+    """Print the book twice: the first print tells on which page each chapter starts, the second
+    one has those numbers in the contents."""
+    _print_pdf(html_text, output, chrome, work_dir, no_sandbox)
+    pages = chapter_pages(output)
+    if pages:
+        _print_pdf(fill_page_numbers(html_text, pages), output, chrome, work_dir, no_sandbox)
+
+
+def _print_pdf(html_text: str, output: Path, chrome: str, work_dir: Path, no_sandbox: bool) -> None:
     page = Path(work_dir) / "book.html"
     page.write_text(html_text, encoding="utf-8")
     output.parent.mkdir(parents=True, exist_ok=True)

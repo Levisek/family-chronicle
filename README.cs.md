@@ -356,7 +356,8 @@ jinak bude vidět okraj dat.
 ```
 
 Kniha bere stejné kroniky, jednu kapitolu na každou větev, která nějakou má, s poznámkami pod
-čarou jako „Prameny“ na konci každé kapitoly, a sází je písmem EB Garamond přes headless
+čarou jako „Prameny“ na konci každé kapitoly a s obsahem, kde je u každé kapitoly název,
+podtitul (ze `strings.<lang>.chapters` v `site.json`) a číslo stránky, a sází je písmem EB Garamond přes headless
 Chromium (hledá se jako `chromium`, `chromium-browser`, `google-chrome`,
 `google-chrome-stable`, `chrome`, v aplikačních balíčcích Chromu nebo Chromia na macOS, přes
 proměnnou prostředí `CHROME`, ve stažených souborech Playwrightu v `~/.cache`, nebo zadejte
