@@ -166,6 +166,35 @@ def _dangling(ext: dict | None) -> str:
             rf"(?={_HSP}*(?:[,;:)]|\.(?:\s|$)|$))")
 
 
+
+_SINGLE_ASTERISK = re.compile(r"(?<!\*)\*(?!\*)")
+
+
+def _italic_open(text: str) -> bool:
+    """Is an italic span (*...*) open at the end of the text? A birth asterisk ("* 1995") and a list
+    marker ("* item") have a space after them, so they neither open nor close one."""
+    is_open = False
+    for m in _SINGLE_ASTERISK.finditer(text):
+        j = m.start()
+        before = text[j - 1] if j else " "
+        after = text[j + 1] if j + 1 < len(text) else " "
+        if is_open and not before.isspace():
+            is_open = False
+        elif not is_open and not after.isspace() and after not in ",;:.)" and (before.isspace() or before in "(["):
+            is_open = True
+    return is_open
+
+
+def _lone_asterisk(m: re.Match) -> str:
+    """A lone asterisk before , ; or ) is a birth asterisk left by a deleted date and goes,
+    unless it closes an italic span (issue #5): "*Neptun*, a boat"."""
+    s, i = m.string, m.start()
+    if i and not s[i - 1].isspace() and s[i - 1] != "(":
+        if _italic_open(s[s.rfind("\n\n", 0, i) + 1:i]):
+            return m.group(0)
+    return ""
+
+
 def redact(md: str, sensitive: list[GDate], ext: dict | None = None) -> str:
     """Remove hidden blocks and all sensitive dates, then tidy up the leftovers.
     `ext` = `extensions(...)`: month names and birth words of further languages."""
@@ -177,7 +206,7 @@ def redact(md: str, sensitive: list[GDate], ext: dict | None = None) -> str:
         if d.year is not None:   # "b. 1972" even when the date has a month too
             md = _delete(md, rf"(?<!\d){d.year}(?!\d)", only_with_prefix=True, ext=ext)
     md = re.sub(_dangling(ext), "", md, flags=re.I)
-    md = re.sub(r"(?<!\*)\*(?!\*)[ \t]*(?=[,;)])", "", md)   # lone asterisk only, not "**"
+    md = re.sub(r"(?<!\*)\*(?!\*)[ \t]*(?=[,;)])", _lone_asterisk, md)   # lone asterisk only, not "**"
     md = re.sub(r"\*\*[ \t]*\*\*", "", md)                  # bold span left after a deleted date
     md = re.sub(r"(?<=\S)[ \t]+(\*\*)(?=[\s,.;:)]|$)", r"\1", md)   # "**27. **" -> "**27.**"
     md = re.sub(r"[ \t]*\([ \t]*[,;]?[ \t]*\)", "", md)       # empty parentheses

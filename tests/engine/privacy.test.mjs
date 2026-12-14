@@ -44,6 +44,20 @@ test('bold_survives', () => {
   assert.equal(redact('Jonas * 1995, žije.', [d]), 'Jonas žije.');
 });
 
+test('italics_keep_their_closing_asterisk', () => {
+  // issue #5: the cleanup of a birth asterisk must not eat the end of an italic span
+  const d = gd(1995, 1, 5);
+  for (const text of ['They sailed on the *Neptun*, a river boat.', 'the inn (*U Zlatého lva*) by the river',
+    'From *Pamětní kniha*; the parish chronicle.', 'on the ship *La\nLorraine*, then by train', '* *Neptun*, a boat in a list']) {
+    assert.equal(redact(text, []), text, text);
+    assert.equal(redact(text, [d]), text, text);
+  }
+  assert.equal(redact('Jonas * 1995, žije.', [d]), 'Jonas žije.');
+  assert.equal(redact('Jonas *5.1.1995, žije.', [d]), 'Jonas žije.');
+  assert.equal(redact('Jan (* 1995, Brno) žije.', [d]), 'Jan (Brno) žije.');
+  assert.equal(redact('Na *Neptunu* plul Jonas *5.1.1995, žije.', [d]), 'Na *Neptunu* plul Jonas žije.');
+});
+
 test('redaction', () => {
   const d = gd(1995, 1, 5);
   assert.equal(redact('John (nar. 5. 1. 1995) žije v Springfieldu.', [d]), 'John žije v Springfieldu.');

@@ -42,6 +42,24 @@ class Redaction(unittest.TestCase):
         self.assertNotIn("*", redact("Jonas * 1995, žije.", [d]))
         self.assertEqual(redact("Jonas * 1995, žije.", [d]), "Jonas žije.")
 
+    def test_italics_keep_their_closing_asterisk(self):
+        # issue #5: the cleanup of a birth asterisk must not eat the end of an italic span
+        d = GDate(1995, 1, 5, False, "")
+        for text in ("They sailed on the *Neptun*, a river boat.",
+                     "the inn (*U Zlatého lva*) by the river",
+                     "From *Pamětní kniha*; the parish chronicle.",
+                     "on the ship *La\nLorraine*, then by train",
+                     "* *Neptun*, a boat in a list"):
+            with self.subTest(text):
+                self.assertEqual(redact(text, []), text)
+                self.assertEqual(redact(text, [d]), text)
+        # the birth asterisk is still cleaned up, also next to an italic
+        self.assertEqual(redact("Jonas * 1995, žije.", [d]), "Jonas žije.")
+        self.assertEqual(redact("Jonas *5.1.1995, žije.", [d]), "Jonas žije.")
+        self.assertEqual(redact("Jan (* 1995, Brno) žije.", [d]), "Jan (Brno) žije.")
+        self.assertEqual(redact("Na *Neptunu* plul Jonas *5.1.1995, žije.", [d]),
+                         "Na *Neptunu* plul Jonas žije.")
+
     def test_redaction(self):
         d = GDate(1995, 1, 5, False, "")
         self.assertEqual(redact("John (nar. 5. 1. 1995) žije v Springfieldu.", [d]),

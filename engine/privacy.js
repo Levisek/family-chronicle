@@ -183,6 +183,30 @@
     });
   }
 
+  const IS_SPACE = new RegExp(`^${S}$`, 'u');
+  const isSpace = (c) => IS_SPACE.test(c);
+  // Is an italic span (*...*) open at the end of the text? A birth asterisk ("* 1995") and a list
+  // marker ("* item") have a space after them, so they neither open nor close one.
+  function italicOpen(text) {
+    let open = false;
+    for (const m of text.matchAll(/(?<!\*)\*(?!\*)/gu)) {
+      const j = m.index;
+      const before = j ? text[j - 1] : ' ';
+      const after = j + 1 < text.length ? text[j + 1] : ' ';
+      if (open && !isSpace(before)) open = false;
+      else if (!open && !isSpace(after) && !',;:.)'.includes(after) && (isSpace(before) || '(['.includes(before))) open = true;
+    }
+    return open;
+  }
+  // A lone asterisk before , ; or ) is a birth asterisk left by a deleted date and goes, unless it
+  // closes an italic span (issue #5): "*Neptun*, a boat".
+  function loneAsterisk(match, offset, s) {
+    if (offset && !isSpace(s[offset - 1]) && s[offset - 1] !== '(') {
+      if (italicOpen(s.slice(s.lastIndexOf('\n\n', offset - 1) + 1, offset))) return match;
+    }
+    return '';
+  }
+
   // Remove hidden blocks and all sensitive dates, then tidy up the leftovers.
   function redact(md, sensitive, ext = null) {
     md = md.replace(HIDE, '');
@@ -195,7 +219,7 @@
       if (d.year !== null && d.year !== undefined) md = del(md, `(?<!${DIGIT})${d.year}(?!${DIGIT})`, true, ext);
     }
     md = md.replace(new RegExp(dangling(ext), 'giu'), '');
-    md = md.replace(/(?<!\*)\*(?!\*)[ \t]*(?=[,;)])/gu, '');
+    md = md.replace(/(?<!\*)\*(?!\*)[ \t]*(?=[,;)])/gu, loneAsterisk);   // lone asterisk only, not "**"
     md = md.replace(/\*\*[ \t]*\*\*/gu, '');
     md = md.replace(new RegExp(`(?<=${NS})[ \\t]+(\\*\\*)(?=[${SPACES},.;:)]|${END})`, 'gu'), '$1');
     md = md.replace(/[ \t]*\([ \t]*[,;]?[ \t]*\)/gu, '');
