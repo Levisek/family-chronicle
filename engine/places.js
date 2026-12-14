@@ -5,7 +5,6 @@
 (function (g) {
   'use strict';
 
-  // Python str.casefold() for the letters that differ from toLowerCase()
   // Python str.casefold() where it differs from toLowerCase(): sharp s, final sigma, ligatures, long s
   const FOLD = { 'ß': 'ss', 'ẞ': 'ss', 'ς': 'σ', 'ﬀ': 'ff', 'ﬁ': 'fi', 'ﬂ': 'fl', 'ﬃ': 'ffi', 'ﬄ': 'ffl', 'ﬅ': 'st', 'ﬆ': 'st', 'ſ': 's', 'ŉ': 'ʼn' };
   const casefold = (s) => s.toLowerCase().replace(/[ßẞςﬀ-ﬆſŉ]/g, (c) => FOLD[c] || c);
@@ -14,9 +13,10 @@
   // Python's \b with Unicode word characters (JS \b only knows ASCII)
   const W = '[\\p{L}\\p{N}_]';
   // Czech "č. p." / "čp." / "č." and English "No." followed by a house number
-  const HOUSE_NUMBER = new RegExp(`(?<!${W})(?=${W})(?:č\\.\\s*p\\.|čp\\.|č\\.|no\\.?)\\s*\\d+\\S*`, 'giu');
+  const HOUSE_NUMBER = new RegExp(`(?<!${W})(?:č\\.?\\s*p\\.|čp\\.?|č\\.?|no\\.?)\\s*\\d+\\S*`, 'giu');
   const STREET = new RegExp(`(?<!${W})ul\\.\\s.*$`, 'iu');
-  const STREET_ADDRESS = /^\d+[\p{L}\p{N}_]*\s+\S/u;   // "12 High Street": a street, not a town
+  // "12 High Street", "No 5 Main St": a street, not a town (tested before the number is removed)
+  const STREET_ADDRESS = /^(?:(?:no\.?|čp\.?|č\.?\s*p\.)\s*)?\d+[\p{L}\p{N}_]*\s+\S/iu;
 
   function cleanSegment(segment) {
     let s = segment.split('(?)').join(' ');      // uncertain reading of a house number
@@ -28,12 +28,12 @@
 
   // The town part of a place: no house numbers, streets or later segments.
   function toTown(place) {
-    const segments = place.split(',').map(cleanSegment);
-    for (let i = 0; i < segments.length; i++) {
-      if (STREET_ADDRESS.test(segments[i]) && i + 1 < segments.length) continue;
-      return segments[i];
+    const raw = place.split(',').map((x) => x.trim());
+    for (let i = 0; i < raw.length; i++) {
+      if (STREET_ADDRESS.test(raw[i]) && i + 1 < raw.length) continue;   // leading street address: the town follows
+      return cleanSegment(raw[i]);
     }
-    return segments[segments.length - 1];
+    return cleanSegment(raw[raw.length - 1]);
   }
 
   class Places {
@@ -54,7 +54,13 @@
       const k = key(place);
       if (this._index.has(k)) return this._index.get(k);
       const t = toTown(place);
-      return t ? (this._index.get(key(t)) ?? null) : null;
+      if (t && this._index.has(key(t))) return this._index.get(key(t));
+      // "Hlavní 12, Brno": a street first, then the town -> the first segment in the table
+      for (const seg of place.split(',')) {
+        const hit = this._index.get(key(cleanSegment(seg)));
+        if (hit) return hit;
+      }
+      return null;
     }
 
     coords(town) {

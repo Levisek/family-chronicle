@@ -50,7 +50,8 @@ class TestPlaces(Base):
                       "Upper Willow čp. 61", "Upper Willow čp.9",
                       "Upper Willow č. 61.", "Upper Willow č.5",
                       "Upper Willow 137", "Upper Willow No. 12",
-                      "Upper Willow no.5", "Upper Willow No 7"):
+                      "Upper Willow no.5", "Upper Willow No 7",
+                      "Upper Willow č 5", "Upper Willow čp 61"):
             self.assertEqual(_to_town(place), "Upper Willow", place)
         self.assertEqual(_to_town("Lhota"), "Lhota")
 
@@ -60,6 +61,10 @@ class TestPlaces(Base):
         self.assertEqual(_to_town("221b Baker Street, London, England"), "London")
         self.assertEqual(self.places.town("12 High Street, York"), "York")
         self.assertEqual(self.places.town("Brno, č. p. 12"), "Brno")
+        self.assertEqual(_to_town("No 5 Main St, Leeds"), "Leeds")
+        # street first, then the town: the first segment that is in the table wins
+        self.assertEqual(self.places.town("Hlavní 12, Brno"), "Brno")
+        self.assertEqual(self.places.town("Elm Road 12, York"), "York")
 
     def test_coords(self):
         self.assertEqual(self.places.coords("Springfield"), tuple(SPRINGFIELD))

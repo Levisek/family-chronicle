@@ -16,8 +16,9 @@ def _key(s: str) -> str:
 
 
 # Czech "č. p." / "čp." / "č." and English "No." followed by a house number
-_HOUSE_NUMBER = re.compile(r"\b(?:č\.\s*p\.|čp\.|č\.|no\.?)\s*\d+\S*", re.I)
-_STREET_ADDRESS = re.compile(r"^\d+\w*\s+\S")      # "12 High Street": a street, not a town
+_HOUSE_NUMBER = re.compile(r"\b(?:č\.?\s*p\.|čp\.?|č\.?|no\.?)\s*\d+\S*", re.I)
+# "12 High Street", "No 5 Main St": a street, not a town (tested before the number is removed)
+_STREET_ADDRESS = re.compile(r"^(?:(?:no\.?|čp\.?|č\.?\s*p\.)\s*)?\d+\w*\s+\S", re.I)
 
 
 def _clean_segment(segment: str) -> str:
@@ -32,12 +33,12 @@ def _to_town(place: str) -> str:
     """The town part of a place: no house numbers, streets or later segments.
 
     "Brno, č. p. 12" -> "Brno"; "12 High Street, York" -> "York"."""
-    segments = [_clean_segment(s) for s in place.split(",")]
-    for i, s in enumerate(segments):
-        if _STREET_ADDRESS.match(s) and i + 1 < len(segments):
+    raw = [s.strip() for s in place.split(",")]
+    for i, s in enumerate(raw):
+        if _STREET_ADDRESS.match(s) and i + 1 < len(raw):
             continue                               # leading street address: the town follows
-        return s
-    return segments[-1]
+        return _clean_segment(s)
+    return _clean_segment(raw[-1])
 
 
 class Places:
@@ -60,7 +61,14 @@ class Places:
         if k in self._index:
             return self._index[k]
         town = _to_town(place)
-        return self._index.get(_key(town)) if town else None
+        if town and _key(town) in self._index:
+            return self._index[_key(town)]
+        # "Hlavní 12, Brno": a street first, then the town -> the first segment in the table
+        for seg in place.split(","):
+            hit = self._index.get(_key(_clean_segment(seg)))
+            if hit:
+                return hit
+        return None
 
     def coords(self, town: str) -> tuple[float, float] | None:
         entry = self.data.get(town)

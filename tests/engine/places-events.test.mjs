@@ -46,7 +46,7 @@ test('address_to_town', () => {
 test('house_numbers', () => {
   for (const place of ['Upper Willow č. p. 9', 'Upper Willow č.p. 57', 'Upper Willow čp. 61', 'Upper Willow čp.9',
     'Upper Willow č. 61.', 'Upper Willow č.5', 'Upper Willow 137', 'Upper Willow No. 12',
-    'Upper Willow no.5', 'Upper Willow No 7']) {
+    'Upper Willow no.5', 'Upper Willow No 7', 'Upper Willow č 5', 'Upper Willow čp 61']) {
     assert.equal(P.toTown(place), 'Upper Willow', place);
   }
   assert.equal(P.toTown('Lhota'), 'Lhota');
@@ -59,6 +59,10 @@ test('czech_and_english_addresses', () => {
   assert.equal(P.toTown('221b Baker Street, London, England'), 'London');
   assert.equal(places.town('12 High Street, York'), 'York');
   assert.equal(places.town('Brno, č. p. 12'), 'Brno');
+  assert.equal(P.toTown('No 5 Main St, Leeds'), 'Leeds');
+  // street first, then the town: the first segment that is in the table wins
+  assert.equal(places.town('Hlavní 12, Brno'), 'Brno');
+  assert.equal(places.town('Elm Road 12, York'), 'York');
 });
 
 test('coords', () => {
