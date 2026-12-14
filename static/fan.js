@@ -309,7 +309,10 @@
   const strip = () => Math.max(document.querySelector('.bar').getBoundingClientRect().bottom,
     narrow() ? document.getElementById('legend').getBoundingClientRect().bottom : 0);
   function fit() {
-    const w = vp.clientWidth, down = narrow() ? 70 : 30, hh = vp.clientHeight - strip() - down;
+    // room at the bottom: the footer note may wrap to two lines, the side labels must stay above it
+    const foot = document.querySelector('.page-sources');
+    const footH = foot && foot.getClientRects().length ? vp.getBoundingClientRect().bottom - foot.getBoundingClientRect().top : 0;
+    const w = vp.clientWidth, down = narrow() ? 70 : Math.max(30, footH), hh = vp.clientHeight - strip() - down;
     const rr = R[UP] + 30, rd = MAX_DOWN ? R[MAX_DOWN] + 50 : 60;
     scale = Math.min((w - 40) / (2 * Math.max(rr, rd)), hh / (rr + rd));
     if (narrow()) {   // phone: the whole fan would be unreadably small -> fit the inner 4 generations to the width, the rest by drag and pinch

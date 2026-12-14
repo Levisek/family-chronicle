@@ -209,6 +209,17 @@ async function fan(page, name, where) {
     const n = await page.locator('#fan .sector').count();
     if (n < 8) report(where, `the fan has only ${n} sectors`);
     if (!(await page.locator('#legend li').count())) report(where, 'the fan legend is empty');
+    // the side labels ("father's side") must not run into the footer note
+    const clash = await page.evaluate(() => {
+      const foot = document.querySelector('.page-sources');
+      if (!foot || !foot.getClientRects().length) return [];
+      const b = foot.getBoundingClientRect();
+      return [...document.querySelectorAll('#fan .side')].filter((t) => {
+        const a = t.getBoundingClientRect();
+        return a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom;
+      }).map((t) => t.textContent);
+    });
+    if (clash.length) report(where, `the fan side labels overlap the footer: ${clash.join(', ')}`);
     if (name === 'fan.html') await shot(page, 'fan-@-01', where);
     // a click on a living person's sector opens a bubble instead of a link
     await page.locator('#fan .person[data-id="I3"]').first().dispatchEvent('click').catch(() => {});
